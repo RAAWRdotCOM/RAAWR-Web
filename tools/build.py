@@ -233,8 +233,9 @@ BY = '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'
 BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>'
 SUMMARY = f"""<h2>In short</h2><p>This site is free to use, copy, change and share, also in paid work, if you give credit and
 follow the license of each part. Nothing here is limited to non-commercial use.</p>
+<p>The code is open: <a href="https://github.com/RAAWRdotCOM/RAAWR-Web">github.com/RAAWRdotCOM/RAAWR-Web</a></p>
 <table><tr><th>Part</th><th>License</th></tr>
-<tr><td>The page, its code and the moving mouth</td><td><a href="licenses/GPL-3.0.txt">GNU GPL, version 3</a></td></tr>
+<tr><td>The page, its code and the moving mouth</td><td><a href="licenses/GPL-3.0.txt">GNU GPL, version 3</a>. Source code: <a href="https://github.com/RAAWRdotCOM/RAAWR-Web">RAAWR-Web on GitHub</a></td></tr>
 <tr><td>Word lists and pronunciations (the <code>words</code> and <code>passages</code> files)</td><td>{BY_SA}</td></tr>
 <tr><td>Recordings (the <code>audio</code> files) and the stories</td><td>{BY}</td></tr></table>
 <p>The parts are separate files that the page reads. Each keeps its own license. Credit this site as
@@ -257,6 +258,10 @@ def licences(packs: list[dict]) -> str:
                 row("Mouth drawing (<code>mouth.js</code>)", "This project, built on the shapes above. "
                     "Head, nose, throat, voice box and air are drawn by this project.",
                     '<a href="licenses/GPL-3.0.txt">GPL-3.0</a>'),
+                row("3D mouth (<code>mouth3d-head.json</code>, <code>mouth3d-view.js</code>), only for people who choose it",
+                    '<a href="https://github.com/google/GNM">GNM Head 4.0</a>, by Google, reduced to the mouth and posed by this project. '
+                    'The positions were guided by the 75-speaker scans of Lim and others (2021), CC BY 4.0, and then adjusted.',
+                    '<a href="licenses/GNM-Apache-2.0.txt">Apache 2.0</a>'),
                 row("Page, styles and sample passages", "Dyslexia Reader Project contributors. The stories were written for it.",
                     'Page and styles: <a href="licenses/GPL-3.0.txt">GPL-3.0</a>. Stories: ' + BY),
                 row("Speech in the browser (<code>voice/engine</code>), only for people who save a voice",
@@ -277,12 +282,13 @@ def licences(packs: list[dict]) -> str:
                             "Public domain in the USA; " + BY_SA + ('; <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>' if p["tag"] == "en-US" else "")))
         if (VOICES / p["tag"] / "voice.json").exists():
             rows.append(row("Voice for typed text", f'{link(p["voice"])}, stored in smaller numbers by this project', e(p["voice"]["licence"])))
-            rows.append(row("Letters to sounds, for words outside the list", 'A <a href="https://github.com/AdolfVonKleist/Phonetisaurus">Phonetisaurus</a> '
+            rows.append(row("Letters to sounds, for words outside the list", 'A <a href="https://github.com/AdolfVonKleist/Phonetisaurus">Phonetisaurus</a> (by Josef Novak, BSD 3-Clause) '
                             'model trained by this project on <a href="https://github.com/CUNY-CL/wikipron">WikiPron</a> (from Wiktionary)', BY_SA))
         body += [f'<h2><span lang="{e(p["tag"])}">{e(p["name"])}</span></h2>', table(rows)]
     body.append("<p>Pronunciations were combined, split into letters and sounds, and edited by this project. Word files "
-                "that hold Wiktionary material are offered under CC BY-SA 4.0. The recordings were made by computer with the voices "
-                "named above; nobody was recorded for this site.</p>"
+                "that hold Wiktionary material are offered under CC BY-SA 4.0.</p><p>Except as specified above, all recordings you hear in the Reader were made by computer, with the voices "
+                "named above. Several of those voices learned from real people who shared their recordings, and we are grateful to them. "
+                "Contributors have also recorded sounds for internal quality control. Those recordings are not part of the published work.</p>"
                 '<p>Full texts kept here as their licenses ask: <a href="licenses/CMUdict.txt">CMU Pronouncing Dictionary</a>, '
                 '<a href="licenses/Apache-2.0.txt">Apache 2.0</a>, <a href="licenses/GPL-3.0.txt">GPL-3.0</a>.</p>')
     return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
@@ -404,7 +410,7 @@ def main() -> int:
             names[one["tag"]] = ((folder / f"{v['stamp']}.mp3").read_bytes(), v["times"], None)
             one["said"] = True
     write_audio(out / "names.bin", names)
-    for name in ("app.css", "theme.js", "marks.js", "app.js", "join.js", "pieces.js", "meanings.js", "lesson.js", "board.js", "maze.js", "bigword.js", "light.js", "mouth.js", "mouth-shapes.json", "icon.svg", "offline.js", "sw.js", "app.webmanifest",
+    for name in ("app.css", "theme.js", "marks.js", "app.js", "join.js", "pieces.js", "meanings.js", "lesson.js", "board.js", "maze.js", "bigword.js", "light.js", "mouth.js", "mouth-shapes.json", "mouth3d.css", "mouth3d.js", "mouth3d-view.js", "mouth3d-head.json", "mouth3d.png", "icon.svg", "offline.js", "sw.js", "app.webmanifest",
                  "icon-180.png", "icon-192.png", "icon-512.png"):
         shutil.copyfile(SITE / name, out / name)
     shutil.copytree(SITE / "fonts", out / "fonts", ignore=shutil.ignore_patterns(".*"))
@@ -458,7 +464,7 @@ def main() -> int:
         (out / "_redirects").write_text("".join(f"/{near}{end} /en-us/ 302\n" for near in ("en", "en-en") for end in ("", "/")), encoding="utf-8")
     (out / "licenses").mkdir()
     shutil.copyfile(ROOT / "resources/vocaltractlab/LICENSE-GPL-3.0.txt", out / "licenses/GPL-3.0.txt")
-    for name in ("CMUdict.txt", "Apache-2.0.txt", "ONNX-Runtime-MIT.txt", "Atkinson-OFL-1.1.txt"):
+    for name in ("CMUdict.txt", "Apache-2.0.txt", "ONNX-Runtime-MIT.txt", "Atkinson-OFL-1.1.txt", "GNM-Apache-2.0.txt"):
         shutil.copyfile(SITE / "licenses" / name, out / "licenses" / name)
     shared = [p for p in sorted(out.rglob("*")) if p.is_file() and p.relative_to(out).parts[0] not in ("packs", "voice") and p.name not in ("sw.js", "_headers", "_redirects", "404.html")]  # hosts do not serve the _ files
     shared += [out / "voice" / n for n in ("letters.js", "spell.js")]  # the page reads letters.bin with them
@@ -467,7 +473,7 @@ def main() -> int:
         own = sorted(q for q in folder.rglob("*") if q.is_file())
         files = listed(out, shared + own, lambda name: p["pack_of"].get(name.removeprefix(f"packs/{one['tag']}/"), 0))
         text = [q for q in own if q.suffix == ".json" and (q.parent.name in ("words", "passages", "lessons") or q.name == "meanings.json")]
-        page = [out / name for name in ("app.css", "marks.js", "app.js", "join.js", "pieces.js", "meanings.js", "lesson.js", "board.js", "maze.js", "bigword.js", "light.js", "theme.js", "mouth.js", "mouth-shapes.json", "offline.js")] + [folder / "ui.json"]
+        page = [out / name for name in ("app.css", "marks.js", "app.js", "join.js", "pieces.js", "meanings.js", "lesson.js", "board.js", "maze.js", "bigword.js", "light.js", "theme.js", "mouth.js", "mouth-shapes.json", "mouth3d.css", "mouth3d.js", "mouth3d-view.js", "mouth3d-head.json", "offline.js")] + [folder / "ui.json"]
         files["versions"] = {"words": version_of(one["tag"], "words", text, out), "sounds": version_of(one["tag"], "sounds", [q for q in own if q.suffix == ".bin"], out),
                              "page": version_of(one["tag"], "page", page, out)}
         dump(folder / "files.json", files)

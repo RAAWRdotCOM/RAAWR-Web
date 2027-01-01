@@ -1,0 +1,14 @@
+/* The realistic 3D mouth, the fourth picture in the menu. Loaded only when somebody chooses it. */
+#mouth.real{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#mouth.real>canvas{display:none}
+#m3{display:none}#mouth.real #m3{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+#m3 .pics{display:flex;justify-content:center;gap:2cqw;width:100%}
+#mouth #m3 canvas{display:block;grid-area:auto;width:min(48cqw,100cqh);aspect-ratio:1;touch-action:pan-y}
+#mouth.turns #m3 canvas{width:min(96cqw,calc(100cqh - 48px));cursor:grab}#mouth.turns #m3 canvas+canvas{display:none}
+#m3 .turn{display:none}#mouth.turns #m3 .turn{display:flex;align-items:center;gap:12px;width:min(92cqw,420px)}#m3 input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--act);touch-action:pan-y}
+#m3 button{min-height:44px;padding:0 14px;border:1.5px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}#m3 button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--on);font-weight:700}
+@container (max-height:80px){#mouth.real #m3{display:none}}
+/* the nose follows the finger: portrait at the right end, profile at the left */
+#m3 input{direction:rtl}:root[data-facing=right] #m3 input{direction:ltr}
+/* the face itself takes sideways strokes and taps; up and down still scrolls the page */
+#mouth.turns #m3 canvas{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#m3 canvas{border-radius:14px}

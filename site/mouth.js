@@ -15,6 +15,17 @@
     anatomy: [
       {bg: '#f7f4ee', skin: '#eebfa6', skin2: '#d99c80', cav: '#4d1c2a', cav2: '#6d2f3e', tongue: '#d9697a', tdk: '#9c3a4e', tooth: '#fffaec', tline: '#a99b84', flesh: '#db968a', ink: '#4a2a26', air: '#d3efff', out: '#2f83bb', voice: '#007f77', pal: '#d68f88', pad: '#d68f88', bone: '#f3e6cb', shelf: '#bf6a70'},
       {bg: '#191b20', skin: '#d9a48a', skin2: '#c28669', cav: '#3a1420', cav2: '#54222f', tongue: '#cf5f6e', tdk: '#8f2f42', tooth: '#fbf4e2', tline: '#a99b84', flesh: '#c97b70', ink: '#f0ddd2', air: '#c8ebff', out: '#8fcdf5', voice: '#4fe0d0', pal: '#c77e78', pad: '#c77e78', bone: '#ecdcbd', shelf: '#a8525c'}]};
+  /* Skin tone from 0 to 1, chosen with the round swatch on the picture; null keeps the drawing's own. Skin, then lips. The eye, the tongue and the air stay as they are. */
+  const TONES = [[[.96,.80,.72],[.87,.57,.54]],[[.93,.75,.65],[.84,.53,.49]],[[.78,.57,.44],[.71,.43,.38]],[[.60,.41,.31],[.64,.34,.31]],[[.44,.29,.22],[.57,.28,.26]],[[.30,.20,.16],[.52,.24,.23]]];
+  let tone = null, natural = false; const rgb = a => `rgb(${a.map(v => Math.round(255 * v))})`, light = h => parseInt(h.slice(3, 5), 16) / 255;
+  function toned(v) { const x = Math.max(0, Math.min(1, v)) * (TONES.length - 1), i = Math.min(TONES.length - 2, Math.floor(x)); return TONES[i].map((c, a) => c.map((m, b) => m + (TONES[i + 1][a][b] - m) * (x - i))); }
+  function dress(T, style) {
+    const [s, l] = toned(tone ?? .4), R = {...T, lip: rgb(l)}; if (tone === null || style === 'line') return R; const day = light(T.bg) > .5;
+    R.skin = rgb(s); R.skin2 = rgb(s.map(v => v * .88)); if (style === 'face') R.seam = R.skin; if (s[1] < .4) R.hair = '#140d0b';
+    R.rim = rgb(s.map(v => v * .78)); if (s[1] < .5) R.mark = rgb(s.map(v => v * .45)); // the outline is always a little darker than the skin, and so are the lines at eye and ear
+    if (!day) { const u = Math.max(0, Math.min(1, (tone - .62) / .3)), to = style === 'face' ? [.27, .37, .43] : [.29, .33, .37]; R.bg = rgb([1, 3, 5].map((k, i) => { const v = parseInt(T.bg.slice(k, k + 2), 16) / 255; return v + (to[i] - v) * u; })); } // on a dark page the ground behind dark skin gets a little lighter instead
+    return R;
+  }
   const motion = window.vtlMotion = Object.assign({stiffness: 50, leadMs: 40, gapHoldMs: 140, closureBoost: 1.2}, window.vtlMotion || {});
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const views = [], SAMPLES = 12;
@@ -72,6 +83,7 @@
 
   // ---- Colours: the reader's selected palette, constant while sounds play ----
   function readColors() {
+    natural = document.body.classList.contains('nocol');
     if (performance.now() - colorsAt < 400) return; colorsAt = performance.now();
     const css = getComputedStyle(document.documentElement), fallback = ['#e83c4d', '#f08a4b', '#edab67', '#f7e367', '#c5ef62', '', '#5faecc', '#a56bd3', '#9870d9', '', '#4f02a0'];
     for (let i = 0; i < 11; i++) colors[i] = css.getPropertyValue('--c' + i).trim() || fallback[i];
@@ -101,7 +113,7 @@
 
   // ---- Drawing ----
   function render(view) {
-    const {canvas, style} = view, [x0, y0, w, h] = VIEW[style], dark = view.dark ? 1 : 0, T = THEME[style][dark];
+    const {canvas, style} = view, [x0, y0, w, h] = VIEW[style], dark = view.dark ? 1 : 0, T = dress(THEME[style][dark], style);
     const box = canvas.clientWidth, dpr = Math.min(3, Math.max(1, devicePixelRatio || 1)); if (!box) return;
     const W = Math.round(box * dpr), H = Math.round(box * h / w * dpr); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     const S = W / w, k = S / 20, c = canvas.getContext('2d'), X = x => (x0 - x) * S, Y = y => (y0 - y) * S, line = style === 'line', anatomy = style === 'anatomy';
@@ -130,6 +142,7 @@
     const pill = (x, y, a, b, r) => { const p = new Path2D(); p.roundRect(x, y, a, b, r); return p; };
     const ramp = (a, b, ...at) => { const g = c.createLinearGradient(...at); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
 
+    const place = i => !natural ? colors[i] : i ? T.pal : style === 'line' ? T.skin : T.lip; // letter colors off: natural colors here too, the lips reddish
     c.fillStyle = T.bg; c.fillRect(0, 0, W, H);
     // Voice on: three arcs that leave the neck. The strength travels outward slowly; it is a symbol, not the true speed.
     const voice = Math.max(0, Math.min(1, soft.voice[0]));
@@ -144,15 +157,15 @@
     for (const p of [[uf - .7, by + part], [5.5, by + part], [5.5, ty - part], [lf - .7, ty - part]]) head.lineTo(X(p[0]), Y(p[1]));
     trace(head, [[lf - .12, ty - .85], J(6.15, -2.7), J(6.4, -3.5), J(6.25, -4.3), J(5.5, -4.95), [3.8, -5.15 + dy * .5], [2.2, -5.45], [1.25, -6.1], [1.15, -6.8], [.75, -7.8], [.6, -10]], false, false);
     trace(head, [[-6.6, -10], [-6.6, -6], [-7.4, -3.4], [-10, -2], [-13, 3], [-9, 12]], false, false); head.closePath();
-    fill(head, anatomy ? ramp(T.skin, T.skin2, 0, 0, W, 0) : T.skin); if (line) ink(head, T.ink, 3.2);
+    fill(head, anatomy ? ramp(T.skin, T.skin2, 0, 0, W, 0) : T.skin); if (line) ink(head, T.ink, 3.2); else if (T.rim) ink(head, T.rim, 3);
     c.save(); c.clip(head);
     if (style === 'face') {
       fill(shape([[8.2, 9.6], [7, 8.35], [4.6, 7.6], [1.6, 7.2], [-1, 6.6], [-2.2, 5.2], [-2.6, 3.4], [-3.4, 2], [-4.4, .9], [-5, -.9], [-5.6, -2.6], [-7.5, -3.2], [-14, -3], [-14, 10], [2, 12]]), T.hair);
       fill(shape([[-3, 4.9], [-4.4, 5.5], [-5.5, 4.6], [-5.2, 3.1], [-4.4, 2.1], [-3.6, 2.2], [-3.3, 3.3]]), T.skin2);
-      ink(curve([[-3.6, 4.5], [-4.5, 4.8], [-4.9, 4.1], [-4.3, 3.3]]), T.ink, 2.5, .4);
+      ink(curve([[-3.6, 4.5], [-4.5, 4.8], [-4.9, 4.1], [-4.3, 3.3]]), T.mark || T.ink, 2.5, T.mark ? .8 : .4);
       const ex = X(5.55), ey = Y(5.85), oval = (a, b, rx, ry, color, alpha = 1) => { const p = new Path2D(); p.ellipse(ex + a * k, ey + b * k, rx * k, ry * k, 0, 0, 7); fill(p, color, alpha); };
       oval(0, 0, 13, 15, '#fffdf8'); oval(-3, .5, 8.6, 11.5, '#6b4226'); oval(-3.6, 1, 5.4, 7.6, T.ink); oval(-5.6, -4, 3.3, 3.3, '#fff'); oval(-.5, 5, 1.6, 1.6, '#fff', .8);
-      const lid = new Path2D(); lid.moveTo(ex - 14 * k, ey - 6 * k); lid.quadraticCurveTo(ex - 3 * k, ey - 21 * k, ex + 13 * k, ey - 6 * k); lid.lineTo(ex + 18 * k, ey - 9 * k); ink(lid, T.ink, 3.2);
+      const lid = new Path2D(); lid.moveTo(ex - 14 * k, ey - 6 * k); lid.quadraticCurveTo(ex - 3 * k, ey - 21 * k, ex + 13 * k, ey - 6 * k); lid.lineTo(ex + 18 * k, ey - 9 * k); ink(lid, T.mark || T.ink, 3.2);
       ink(curve([[6.35, 7.1], [5.5, 7.45], [4.4, 7.2]]), T.hair, 4, .85);
     }
     if (anatomy) {
@@ -192,13 +205,13 @@
     const top = [[5.4, .3], [5.6, 1.6], [4.75, 1.95], [2.8, 2.28], ...upper], U = samples(under), O = samples(top);
     const whole = shape([...under, tip, ...upper.slice(0, -1).reverse(), [2.8, 2.28], [4.6, 2], [5.6, 1.6], [5.4, .3]]); fill(whole, T.pal);
     // The borders sit where the model's tongue touches for each group of sounds, measured as distance along the lower and upper edge.
-    ZONES.forEach(([place, u0, o0], i) => { const [, u1, o1] = ZONES[i + 1] || [0, under.length - 1, top.length - 1], at = v => Math.round(v * SAMPLES);
-      const p = polygon([...(u1 > u0 ? U.slice(at(u0), at(u1) + 1) : [U[0]]), ...O.slice(at(o0), at(o1) + 1).reverse()]); fill(p, colors[place]); ink(p, T.pal, 1.5); });
+    ZONES.forEach(([zone, u0, o0], i) => { const [, u1, o1] = ZONES[i + 1] || [0, under.length - 1, top.length - 1], at = v => Math.round(v * SAMPLES);
+      const p = polygon([...(u1 > u0 ? U.slice(at(u0), at(u1) + 1) : [U[0]]), ...O.slice(at(o0), at(o1) + 1).reverse()]); fill(p, place(zone)); ink(p, T.seam || T.pal, 1.5); });
     outline(whole);
     // Teeth and lips
     for (const pts of [[[4.72, .25], [4.95, -.3], [5.2, -.68], [5.38, -.66], [5.45, -.1], [5.4, .45], [5.05, .6]], [[0, 0], [.17, -.03], [.2, -.6], [.05, -1.05], [-.3, -1], [-.32, -.55]].map(p => [L[0] + p[0], L[1] + p[1]])]) { const p = shape(pts); fill(p, T.tooth); ink(p, T.tline, 1.4); }
     
-    for (const pts of [[[uf - 1.3, by + .85], [uf - 1.3, by + .25], [uf - .8, by], [uf - .3, by + .12], [uf, by + .45], [uf - .12, by + .88], [uf - .55, by + 1.18]], [[lf - 1.12, ty - .28], [lf - .68, ty], [lf - .28, ty - .1], [lf, ty - .45], [lf - .15, ty - .88], [lf - .55, ty - 1.12], [lf - .98, ty - .9]]]) { const p = shape(pts); fill(p, colors[0]); line ? ink(p, T.ink, 1.6) : ink(p, T.ink, 1, .5); }
+    for (const pts of [[[uf - 1.3, by + .85], [uf - 1.3, by + .25], [uf - .8, by], [uf - .3, by + .12], [uf, by + .45], [uf - .12, by + .88], [uf - .55, by + 1.18]], [[lf - 1.12, ty - .28], [lf - .68, ty], [lf - .28, ty - .1], [lf, ty - .45], [lf - .15, ty - .88], [lf - .55, ty - 1.12], [lf - .98, ty - .9]]]) { const p = shape(pts); fill(p, place(0)); line ? ink(p, T.ink, 1.6) : ink(p, tone === null ? T.ink : '#4a1f1c', 1, .5); }
     // Air: up the throat, then through the gap between tongue and palate, or behind the soft palate and out of the nose
     const amount = key => Math.max(0, Math.min(1, soft[key][0]));
     if (amount('throat') > .01) {
@@ -219,13 +232,15 @@
     // Voice box: two pads apart when only breath passes; closed, with the small zigzag bar, when the voice is on
     const vx = X(-1.45), vy = Y(VOICE_Y), slide = voice * 9;
     // The voice box is where "h" is made, so its walls carry that place color, always the same.
-    for (const s of [-1, 1]) { const p = pill(vx + (s < 0 ? -35 : 25) * k, vy - 17 * k, 10 * k, 34 * k, 5 * k); fill(p, colors[10]); ink(p, T.pal, 1.5); }
+    for (const s of [-1, 1]) { const p = pill(vx + (s < 0 ? -35 : 25) * k, vy - 17 * k, 10 * k, 34 * k, 5 * k); fill(p, place(10)); ink(p, T.seam || T.pal, 1.5); }
     if (voice < .99) for (const s of [-1, 1]) fill(pill(vx + (s < 0 ? -24 + slide : 9 - slide) * k, vy - 5 * k, 15 * k, 10 * k, 5 * k), T.pad, 1 - voice);
     if (voice > .01) { const bar = pill(vx - 24 * k, vy - 9 * k, 48 * k, 18 * k, 9 * k); fill(bar, T.voice, voice); c.save(); c.clip(pill(vx - 18 * k, vy - 9 * k, 36 * k, 18 * k, 6 * k));
       const z = new Path2D(), shift = still.matches ? 0 : (clock * 14) % 15; for (let i = -1; i < 4; i++) { const x = vx + (i * 15 - 15 - shift) * k; z.moveTo(x, vy); z.quadraticCurveTo(x + 3.75 * k, vy - 7 * k, x + 7.5 * k, vy); z.quadraticCurveTo(x + 11.25 * k, vy + 7 * k, x + 15 * k, vy); }
       ink(z, T.voice === '#4fe0d0' || T.voice === '#45d6c6' ? '#0c3a37' : '#fff', 3, voice); c.restore(); }
   }
-  const paint = () => { if (!pose) return; readColors(); views.forEach(render); };
+  const paint = () => { if (!pose) return; // the 3D mouth, when chosen, takes the same positions, air and voice
+    const real = window.mouth3d?.show(names, weights, soft.throat[0], {velum: soft.velum[0], voice: soft.voice[0], throat: soft.throat[0], mouth: soft.mouth[0], open: soft.open[0], nose: soft.nose[0], flow, clock, closeX, still: still.matches});
+    readColors(); views.forEach(v => { if (!real || v.canvas.id !== 'mouthView') render(v); }); };
 
   // ---- Sounds to targets ----
   function soundInfo(symbol) {
@@ -286,6 +301,7 @@
   window.vtlMouth = {
     load(data) { shapes = data; names = Object.keys(data.poses); names.forEach((n, i) => index[n] = i); weights = new Float64Array(names.length); velocity = new Float64Array(names.length); weights[index[REST]] = 1; blend(); paint(); },
     show(list) { views.splice(0, views.length, ...list); colorsAt = -1e9; paint(); },
+    tone(v) { tone = v; paint(); }, swatch: v => rgb(toned(v ?? .4)[0]),
     edge, ratio: style => VIEW[style][2] / VIEW[style][3], repaint() { colorsAt = -1e9; paint(); },
     // For checks: jump to a moment without the clock.
     seek(timings, ms, step = 16) { ++run; const plan = window.vtlPlan(timings); rates = plan.flowing ? {velum: 24, voice: 17, air: 15} : {velum: 30, voice: 30, air: 26}; for (let t = 0; t <= ms; t += step) { aim(plan, t + 60); advance(window.vtlTargetAt(plan.entries, t + motion.leadMs), step); follow(step); } blend(); paint(); return Object.fromEntries(Object.entries(soft).map(([k, v]) => [k, +v[0].toFixed(2)])); },

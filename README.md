@@ -28,6 +28,6 @@ Then open http://localhost:8000/en-us/ . Saving a language for offline use needs
 | Word lists and pronunciations (`words` and `passages` files) | CC BY-SA 4.0 (`LICENSES/CC-BY-SA-4.0.txt`) |
 | Recordings (`audio` files) and stories | CC BY 4.0 (`LICENSES/CC-BY-4.0.txt`) |
 
-Some files have other free licenses, such as the font (SIL OFL 1.1) and the speech engine (MIT). Every source, its makers and its license are listed in [`site/licenses.html`](site/licenses.html). Please keep those credits, and credit this project as “Reader, by Dyslexia Reader Project contributors”.
+Some files have other free licenses, such as the font (SIL OFL 1.1), the 3D head (Apache 2.0) and the speech engine (MIT). Every source, its makers and its license are listed in [`site/licenses.html`](site/licenses.html). Please keep those credits, and credit this project as “Reader, by Dyslexia Reader Project contributors”.
 
 There is no warranty. The mouth view is a teaching picture, not a medical one.

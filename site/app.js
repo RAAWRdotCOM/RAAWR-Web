@@ -875,7 +875,7 @@ function applyShow() {
   for (const id in off) document.body.classList.toggle(off[id], !$(id).checked);
   document.body.classList.toggle('haslines', $('ipa').checked); // lines lead from the letters to their sounds
 }
-for (const id in off) { if (id in shown) $(id).checked = shown[id]; $(id).onchange = () => { shown[id] = $(id).checked; store.set('show', shown); applyShow(); if (id === 'mouthOn') { if (mouthOn()) mouth(); else { stopMouth(); drawMouth(); } } if (list.length) show(); }; }
+for (const id in off) { if (id in shown) $(id).checked = shown[id]; $(id).onchange = () => { shown[id] = $(id).checked; store.set('show', shown); applyShow(); if (id === 'col') drawMouth(); if (id === 'mouthOn') { if (mouthOn()) mouth(); else { stopMouth(); drawMouth(); } } if (list.length) show(); }; }
 applyShow();
 $('speed').value = store.get('speed', $('speed').value);
 $('speed').oninput = () => { if (telling) { $('speed').value = store.get('speed', .7); return; } store.set('speed', $('speed').value); speedShown(); if (playing || now?.lone) { audio.playbackRate = playing ? rate() / clipPace : alone(); stopMouth(); if (now && !audio.paused) { now.rate = audio.playbackRate; mouthFrom(now); } } };
@@ -939,9 +939,28 @@ async function mouth(always) {
     vtlMouth.load(shapes); drawMouth();
   } catch { mouthAsked = false; if (ui) note(line('mouth_failed')); }
 }
+/* The 3D mouth brings about 600 KB, so its files are fetched only when it is chosen. Until then, and without 3D, the line drawing shows. */
+let threeAsked = false;
+function three(on) {
+  if (window.mouth3d) return mouth3d.choose(on); if (!on || threeAsked) return; threeAsked = true;
+  const s = el('script'); s.src = 'mouth3d.js'; s.onload = () => drawMouth(); s.onerror = () => { threeAsked = false; }; document.head.append(s);
+}
+/* Skin tone: a round swatch at the corner of the picture, for every mouth with skin. A tap opens the slider; one choice for all of them, kept on the device. */
+let skinBox = null;
+function skin(on) {
+  const v = store.get('skin', null), put = x => { vtlMouth.tone(x); window.mouth3d?.tone(x ?? .4); if (skinBox) skinBox.querySelector('i').style.background = vtlMouth.swatch(x); };
+  if (!skinBox && on) {
+    skinBox = el('div'); skinBox.id = 'skin'; const b = el('button'), s = el('input'), i = el('i'); b.type = 'button'; b.append(i); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'skinTone'); s.type = 'range'; s.id = 'skinTone'; s.min = 0; s.max = 100; s.value = (v ?? .4) * 100; s.hidden = true; skinBox.append(s, b);
+    const open = o => { s.hidden = !o; b.setAttribute('aria-expanded', o); if (o) s.focus({preventScroll: true}); };
+    b.onclick = () => open(s.hidden); s.oninput = () => { store.set('skin', s.value / 100); put(s.value / 100); }; skinBox.onkeydown = e => { if (e.key === 'Escape' && !s.hidden) { e.stopPropagation(); open(false); b.focus(); } };
+    document.addEventListener('pointerdown', e => { if (!s.hidden && !skinBox.contains(e.target)) open(false); }); $('mouth').append(skinBox);
+  }
+  if (skinBox) { skinBox.hidden = !on; for (const e of skinBox.querySelectorAll('button,input')) e.setAttribute('aria-label', words('skin_tone')); } put(v);
+}
 function drawMouth() {
-  if (!window.vtlMouth) return; const c = $('mouthView'), style = picked('drawing'), views = mouthOn() ? [{canvas: c, style, dark: dark()}] : [];
+  if (!window.vtlMouth) return; const c = $('mouthView'), real = picked('drawing') === 'real', style = real ? 'line' : picked('drawing'), views = mouthOn() ? [{canvas: c, style, dark: dark()}] : [];
   if (views.length) { c.parentElement.style.setProperty('--shape', vtlMouth.ratio(style)); vtlMouth.edge(c.nextElementSibling, style); }
+  $('realNote').hidden = !real; three(real && mouthOn()); skin(mouthOn() && picked('drawing') !== 'line');
   // The small pictures in the menu are drawn once, by the same code as the real mouth. They stay still.
   if ($('menu').open) vtlMouth.show([...views, ...[...document.querySelectorAll('canvas[data-style]')].map(canvas => ({canvas, style: canvas.dataset.style, dark: dark()}))]);
   vtlMouth.show(views);
