@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; media-src blob:; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark light">
+<title>Reader</title>
+<meta name="description" content="A free reading helper for people with dyslexia, for people with other reading difficulties, and for anyone learning to read.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="app.css">
+<script src="theme.js"></script>
+<script src="marks.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<script type="application/json" id="languages" data-texts="198">[{"tag": "en-US", "folder": "en-us", "name": "American English", "englishName": "American English", "version": "c1e8f0ebd3", "flag": "us", "said": true, "voice": {"bytes": 45212131, "shared": ["a7200f6de13a077d", 3792479]}, "packs": [{"words": 114, "bytes": 7968004}, {"words": 1000, "bytes": 4809233, "cover": [76, 79, 61]}, {"words": 2500, "bytes": 14339810, "cover": [85, 87, 75]}, {"words": 6489, "bytes": 38242002, "cover": [93, 92, 83]}, {"lessons": 32, "bytes": 32269225}]}, {"tag": "fr", "folder": "fr-fr", "name": "Français", "englishName": "French", "version": "70e9b0dc50", "flag": "fr", "said": true, "voice": {"bytes": 25585613, "shared": ["a7200f6de13a077d", 3792479]}, "packs": [{"words": 60, "bytes": 4989558}, {"words": 1000, "bytes": 5132937, "cover": [67, 72, 64]}, {"words": 1458, "bytes": 8432115, "cover": [73, 79, 70]}]}, {"tag": "de", "folder": "de-de", "name": "Deutsch", "englishName": "German", "version": "bef421e537", "flag": "de", "said": true, "voice": {"bytes": 25472142, "shared": ["a7200f6de13a077d", 3792479]}, "packs": [{"words": 62, "bytes": 5162652}, {"words": 1000, "bytes": 5047781, "cover": [66, 76, 62]}, {"words": 1060, "bytes": 5894675, "cover": [72, 81, 67]}]}, {"tag": "es-419", "folder": "es-419", "name": "Español (Latinoamérica)", "englishName": "Latin American Spanish", "version": "b4541ab384", "flag": "xl", "group": "es", "region": "Latinoamérica", "said": true, "packs": [{"words": 61, "bytes": 2464093}, {"words": 1000, "bytes": 2766026}, {"words": 2500, "bytes": 2387639}, {"words": 6500, "bytes": 3474071}, {"words": 807, "bytes": 3903623}, {"lessons": 21, "bytes": 25884153}]}, {"tag": "ne", "folder": "ne-np", "name": "नेपाली", "englishName": "Nepali", "version": "518c579d02", "flag": "np", "voice": {"bytes": 33322505, "shared": ["a7200f6de13a077d", 3792479]}, "packs": [{"words": 45, "bytes": 1794004}, {"words": 224, "bytes": 1032562}]}, {"tag": "es-ES", "folder": "es-es", "name": "Español (España)", "englishName": "European Spanish", "version": "e79b5387c3", "flag": "es", "group": "es", "region": "España", "note": "España todavía no tiene voz grabada propia. Por ahora se oyen grabaciones de Latinoamérica. Algunas palabras, como «zapato» o «cena», no tienen grabación: las dice la voz de tu dispositivo, si puede, o solo se mueve la boca. Ninguna persona de España ha revisado aún esta versión.", "borrowed": true, "packs": [{"words": 61, "bytes": 1864514}, {"words": 1000, "bytes": 2917132}, {"words": 2500, "bytes": 2145403}, {"words": 6500, "bytes": 2863566}, {"words": 776, "bytes": 857872}, {"lessons": 21, "bytes": 12724260}]}]</script>
+<main id="reader">
+<header id="top">
+  <button type="button" id="menuBtn" class="icon" aria-haspopup="dialog" data-ui-label="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <p id="preview" data-ui="preview">Development preview: not ready for real use yet</p>
+  <button type="button" id="flagBtn" data-ui-label="language" aria-label="Language" aria-haspopup="dialog"></button>
+</header>
+<nav id="lesson" data-ui-label="lesson" aria-label="Lesson" hidden>
+  <button type="button" id="lessonClose" class="icon" data-ui-label="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="lessonSteps"></div>
+  <button type="button" id="pageBtn" class="icon" aria-pressed="false" data-ui-label="whole_page" aria-label="Show the whole page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 10h14M5 14h14M5 18h8"/></svg></button>
+</nav>
+<section id="stage" data-ui-label="current_word" aria-label="Current word">
+  <div id="words"><svg id="lines" aria-hidden="true"></svg><div class="side" id="before" aria-hidden="true"></div><div id="word">…</div><div class="side" id="after" aria-hidden="true"></div></div>
+  <div id="askRow"><button type="button" id="swap" hidden aria-expanded="false" aria-controls="note" data-ui-label="two_ways" aria-label="Two ways to say it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg></button><button type="button" id="ask" hidden aria-expanded="false" aria-controls="note" data-ui-label="about_word" aria-label="About this word">?</button></div>
+  <div id="mouth"><canvas id="mouthView" role="img" data-ui-label="mouth_label" aria-label="Side view of the mouth making the sound"></canvas><canvas class="fade" aria-hidden="true"></canvas></div>
+  <div id="page" lang="en" hidden></div>
+  <p id="told" class="unseen" role="status"></p>
+  <p id="note" role="status" data-failed="This language could not load. Check the connection." data-again="Try again"><span data-ui="loading">Loading…</span></p>
+</section>
+<form id="own" hidden>
+  <label for="ownText" id="ownLabel" data-ui="paste">Type or paste text</label>
+  <textarea id="ownText" aria-describedby="ownHint ownLong" spellcheck="false" writingsuggestions="false"></textarea>
+  <p id="ownLong" class="hint" role="status" hidden></p>
+  <div class="row"><button class="main" data-ui="read_this">Read this</button><p id="ownHint" class="hint"><span data-ui="own_words_voice">For now, your own text plays one word at a time.</span> <span data-ui="paste_hint">Your text stays on this device.</span></p></div>
+  <div class="row"><button type="button" id="erase" data-ui="own_erase">Erase my text</button><button type="button" id="ownAsk" aria-expanded="false" aria-controls="ownMore" data-ui-label="own_about" aria-label="About your text">?</button></div>
+  <div id="ownMore" hidden><p class="hint" data-ui="own_shared">The Reader does not save your text, but your browser may remember it for a while. On a shared device, the next person could press Back and see it. “Erase my text” removes it.</p><p class="hint" data-ui="own_files">If this language is not saved on your device, sounds are loaded from the website as you listen. Which files are loaded can hint at a rare word, but the text itself is never sent.</p></div>
+</form>
+<div id="bar">
+  <button type="button" id="ownBtn" aria-expanded="false" aria-controls="own"><span data-ui="my_text">My text</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+  <div id="controls">
+    <button type="button" id="slower" class="icon pace" data-ui-label="slower" aria-label="Slower"></button>
+    <button type="button" id="prev" class="icon" data-ui-label="back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" id="hear" class="icon" data-ui-label="hear_word" aria-label="Hear this word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 10C6 5.5 9 3 12.5 3 16.4 3 19 5.9 19 9.4c0 4.3-3.6 5-4.3 8.6-.5 2.4-2.3 3.3-4.1 3C9 20.7 8 19.5 8 17.9"/><path d="M15.2 9.8C15.2 8 14 7 12.7 7 11 7 9.9 8.4 10.1 10.2c.1 1 .9 1.5.9 2.6 0 .8-.4 1.3-1 1.7"/></svg></button>
+    <button type="button" id="next" class="icon" data-ui-label="next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button type="button" id="faster" class="icon pace" data-ui-label="faster" aria-label="Faster"></button>
+  </div>
+  <span id="pace" aria-hidden="true"></span>
+  <button type="button" id="play" class="icon" disabled data-ui-label="play" aria-label="Play passage"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="full on" d="M7 5l12 7-12 7z"/><path class="full off" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+</div>
+<noscript><p>This page needs JavaScript to show and play words.</p></noscript>
+</main>
+
+<dialog id="menu" aria-labelledby="menuTitle">
+<div class="head"><h1 id="menuTitle" data-ui="title">Reader</h1><button type="button" id="tell" class="icon" aria-pressed="false" data-ui-label="tell" aria-label="Hear what things are called"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 10C6 5.5 9 3 12.5 3 16.4 3 19 5.9 19 9.4c0 4.3-3.6 5-4.3 8.6-.5 2.4-2.3 3.3-4.1 3C9 20.7 8 19.5 8 17.9"/><path d="M15.2 9.8C15.2 8 14 7 12.7 7 11 7 9.9 8.4 10.1 10.2c.1 1 .9 1.5.9 2.6 0 .8-.4 1.3-1 1.7"/></svg></button><button type="button" id="close" class="icon" data-ui-label="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<section id="langSet"><h2 data-ui="language" data-say="language">Language</h2>
+  <button type="button" id="langBtn" aria-expanded="false" aria-controls="language"><svg id="globe" viewBox="0 0 24 24" aria-hidden="true"><clipPath id="round"><circle cx="12" cy="12" r="10"/></clipPath><circle class="sea" cx="12" cy="12" r="10"/><g clip-path="url(#round)"><g class="land"><path d="M1.7 4.8 6.1 4.2 11.1 4l2.8 2.2-1.7 1L11.1 9 9.2 9.1l1.6 1.8-2.5-1.1-1.9-1.9-.3-1.5-2.8-1.1zM11.3 11.1l3.1.9 1.7.8-1.4 2.2-1.9 1.7-.8 1.2v-3.7l-1-1.6zM13.9 3.1l3.9.2-2.5 2zM18.3 8.7l2.8-.8 2.5.7 1.2 2.1h.9l-1.3 2.4-.7 1.9-1.6.8-1-3.8-.2-.6h-1.8l-1-1.1zM19 7.2l2.1-1.9 1.7-1.2 8.3-.7 8.7 1-4.2 1.5-2 1.9-.3 1.6-1.5 1.5-.9-.7-2 .9-.9-1.3-1.7-.6-.5 1.1-1 .2-.9-2.2-1.7-.5zM32.8 14.4l3-1.2 1.2 1.9-.9 1.1-3.1-.3z"/><path transform="translate(40)" d="M1.7 4.8 6.1 4.2 11.1 4l2.8 2.2-1.7 1L11.1 9 9.2 9.1l1.6 1.8-2.5-1.1-1.9-1.9-.3-1.5-2.8-1.1zM11.3 11.1l3.1.9 1.7.8-1.4 2.2-1.9 1.7-.8 1.2v-3.7l-1-1.6zM13.9 3.1l3.9.2-2.5 2zM18.3 8.7l2.8-.8 2.5.7 1.2 2.1h.9l-1.3 2.4-.7 1.9-1.6.8-1-3.8-.2-.6h-1.8l-1-1.1zM19 7.2l2.1-1.9 1.7-1.2 8.3-.7 8.7 1-4.2 1.5-2 1.9-.3 1.6-1.5 1.5-.9-.7-2 .9-.9-1.3-1.7-.6-.5 1.1-1 .2-.9-2.2-1.7-.5zM32.8 14.4l3-1.2 1.2 1.9-.9 1.1-3.1-.3z"/></g></g><circle class="rim" cx="12" cy="12" r="10"/></svg><span id="langFlag" aria-hidden="true"></span><span id="langName"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div id="language" role="group" data-ui-label="language" aria-label="Language" hidden></div>
+</section>
+<section id="lessonSet" class="folded" hidden><h2><button type="button" class="more titled" data-say="lesson" aria-expanded="false" aria-controls="lessons"><span data-ui="lesson">Lesson</span><b id="lessonNow"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><div id="lessons" class="under" hidden></div></section>
+<section><h2 id="passageName" data-ui="passage" data-say="passage">Passage</h2>
+  <div data-title><select id="passage" aria-labelledby="passageName"></select></div>
+  <details id="jump" data-say="jump"><summary data-ui="jump">Go to a word</summary><div id="text" role="group" data-ui-label="passage" aria-label="Passage"></div></details>
+</section>
+<div class="slide" id="speedBox" data-say="speed"><div><svg class="beast" viewBox="0 0 48 32" aria-hidden="true"><path d="M7 21C7 11 14 5 22 5s15 6 15 16z"/><path d="M35 20c1-6 4-9 7-9 3 0 5 2 5 5s-3 5-6 5c-2 0-3 1-4 2z"/><path d="M9 20l-6 3 6 1zM11 22h7l-1 6h-5zM27 22h7l-1 6h-5z"/><g class="cut"><path d="M15 21l3-8h8l3 8M18 13l-3-5M26 13l3-5"/></g><circle class="eye" cx="43" cy="15" r="1.1"/></svg><input id="speed" type="range" data-ui-label="speed" min="0.4" max="1.2" step="0.1" value="0.7"><svg class="beast" viewBox="0 0 48 32" aria-hidden="true"><path d="M5 17c1-6 7-8 13-7 5 1 9 2 14 1 3 3 3 7 0 9-5 3-12 3-18 3-5 0-9-2-9-6z"/><path d="M30 11c1-4 5-6 9-5 4 1 7 4 7 6 0 3-4 4-7 4-4 0-6 1-8 3z"/><path d="M37 7C33 6 27 4 24 1c4-1 11 1 15 4zM40 6c-3-2-6-4-7-6 4 0 8 2 9 5z"/><path d="M8 18c-3 3-6 6-8 9l3 1c3-2 8-5 12-7zM29 18c5 2 10 4 14 8l-3 1c-5-2-10-4-13-6z"/><circle cx="4" cy="13" r="3"/><circle class="eye" cx="41" cy="10" r="1.1"/></svg><output id="speedOut" for="speed"></output></div></div>
+<fieldset id="show"><legend data-ui="show" data-say="show">Show</legend><div class="opts">
+  <div class="fold"><label data-say="show_colors"><input type="checkbox" id="col" data-ui-label="show_colors" checked><b id="rainbow" aria-hidden="true"></b></label><button type="button" class="more" data-say="show_colors" data-ui-label="show_colors" aria-expanded="false" aria-controls="palette"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="under" id="palette" hidden>
+    <fieldset><legend data-ui="colors_kind" data-say="colors_kind">Kind of colors</legend><div class="tiles three">
+      <label class="tile" data-say="colors_usual" data-palette="usual"><input type="radio" name="palette" value="usual" data-ui-label="colors_usual" checked><span class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></label>
+      <label class="tile" data-say="colors_redgreen" data-palette="redgreen"><input type="radio" name="palette" value="redgreen" data-ui-label="colors_redgreen"><span class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></label>
+      <label class="tile" data-say="colors_blueyellow" data-palette="blueyellow"><input type="radio" name="palette" value="blueyellow" data-ui-label="colors_blueyellow"><span class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></label>
+    </div></fieldset>
+  </div>
+  <div class="fold"><label data-say="show_vowels"><input type="checkbox" id="vow" data-ui-label="show_vowels" checked><b class="marks" id="vowPic" aria-hidden="true">ă ē ĭ ō</b><span data-ui="show_vowels" aria-hidden="true"></span></label><button type="button" class="more" data-say="show_vowels" data-ui-label="show_vowels" aria-expanded="false" aria-controls="vowSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="under" id="vowSet" hidden>
+    <fieldset id="marksSet"><legend data-ui="marks_kind" data-say="marks_kind">Kind of vowel marks</legend><div class="tiles two">
+      <label class="tile" data-say="marks_simple"><input type="radio" name="marks" value="simple" data-ui-label="marks_simple" checked><b class="pic" aria-hidden="true"></b></label>
+      <label class="tile" data-say="marks_full"><input type="radio" name="marks" value="full" data-ui-label="marks_full"><b class="pic" aria-hidden="true"></b></label>
+    </div></fieldset>
+    <fieldset id="heartSet"><legend data-ui="heart_where" data-say="heart_where">Heart at the odd part</legend><div class="tiles three">
+      <label class="tile" data-say="heart_below"><input type="radio" name="heart" value="below" data-ui-label="heart_below" checked><b class="pic" aria-hidden="true"></b></label>
+      <label class="tile" data-say="heart_above"><input type="radio" name="heart" value="above" data-ui-label="heart_above"><b class="pic" aria-hidden="true"></b></label>
+      <label class="tile" data-say="heart_none"><input type="radio" name="heart" value="none" data-ui-label="heart_none"><b class="pic" aria-hidden="true"></b></label>
+    </div></fieldset>
+    <fieldset id="patternSet"><legend data-ui="line_where" data-say="line_where">Bracket at letters that belong together</legend><div class="tiles three">
+      <label class="tile" data-say="line_below"><input type="radio" name="pattern" value="below" data-ui-label="line_below" checked><b class="pic" aria-hidden="true"></b></label>
+      <label class="tile" data-say="line_above"><input type="radio" name="pattern" value="above" data-ui-label="line_above"><b class="pic" aria-hidden="true"></b></label>
+      <label class="tile" data-say="line_none"><input type="radio" name="pattern" value="none" data-ui-label="line_none"><b class="pic" aria-hidden="true"></b></label>
+    </div></fieldset>
+  </div>
+  <label data-say="show_sounds"><input type="checkbox" id="ipa" data-ui-label="show_sounds"><b data-ui="show_sounds" aria-hidden="true">IPA</b><span class="phon" data-ui="ipa_spelled" aria-hidden="true"></span></label>
+  <div class="fold"><label data-say="show_syllables"><input type="checkbox" id="dots" data-ui-label="show_syllables"><b id="dotsPic" aria-hidden="true"></b><b id="arcsPic" class="arc" aria-hidden="true"></b></label><button type="button" class="more" data-say="show_syllables" data-ui-label="show_syllables" aria-expanded="false" aria-controls="sylUnder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="under" id="sylUnder" hidden>
+    <fieldset id="sylSet"><legend data-ui="syllables_how" data-say="syllables_how">Show syllables with</legend><div class="tiles two">
+      <label class="tile" data-say="syllables_dots"><input type="radio" name="syllables" value="dots" data-ui-label="syllables_dots" checked><b class="pic" aria-hidden="true">ba<i>·</i>na<i>·</i>na</b></label>
+      <label class="tile" data-say="syllables_arcs"><input type="radio" name="syllables" value="arcs" data-ui-label="syllables_arcs"><b class="pic arc" aria-hidden="true"><span>ba</span><span>na</span><span>na</span></b></label>
+    </div></fieldset>
+  </div>
+  <div class="fold" id="quietRow"><label data-say="quiet_letters"><input type="checkbox" id="quietOn" data-ui-label="quiet_letters" checked><b class="mkw" id="quietPic" aria-hidden="true">mak<span class="l">e</span></b><span data-ui="quiet_letters" aria-hidden="true"></span></label><button type="button" class="more" data-say="quiet_letters" data-ui-label="quiet_letters" aria-expanded="false" aria-controls="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="under" id="quiet" role="radiogroup" data-ui-label="quiet_letters" hidden><div class="tiles two">
+  <label class="tile" data-say="quiet_fade"><input type="radio" name="quiet" value="" data-ui-label="quiet_fade" checked><b class="mkw" aria-hidden="true">mak<span class="l" id="fadeE">e</span></b></label>
+  <label class="tile" data-say="quiet_slash"><input type="radio" name="quiet" value="slash" data-ui-label="quiet_slash"><b class="mkw" aria-hidden="true">mak<span class="l" id="slashE">e</span></b></label>
+</div></div>
+  <label data-say="show_lit"><input type="checkbox" id="litOn" data-ui-label="show_lit" checked><svg class="said3" viewBox="0 0 28 28" aria-hidden="true"><path d="M10.500 20.500h7M11.500 24h5M10.500 17.500c0-2-3-3.500-3-7.200a6.500 6.500 0 0 1 13 0c0 3.700-3 5.200-3 7.200zM2 10.500h2M24 10.500h2M5 3l1.500 1.500M23 3l-1.500 1.500"/></svg><span data-ui="show_lit" aria-hidden="true">Letters light up</span></label>
+  <label data-say="show_ball"><input type="checkbox" id="ballOn" data-ui-label="show_ball"><svg class="said3" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="11.500" r="8"/><path d="M8 6.200c4 1.500 5.500 7 3.500 13M20.500 6.800c-5 .5-8.500 5-8.700 7M7 25.500h14M3.500 21.500l1.500 1.500M24.500 21.500 23 23"/></svg><span data-ui="show_ball" aria-hidden="true">Bouncing ball</span></label>
+  <div class="fold"><label data-say="show_mouth"><input type="checkbox" id="mouthOn" data-ui-label="show_mouth" checked><canvas class="mini" data-style="line" aria-hidden="true"></canvas><span data-ui="show_mouth" aria-hidden="true"></span></label><button type="button" class="more" data-say="show_mouth" data-ui-label="show_mouth" aria-expanded="false" aria-controls="drawing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="under" id="drawing" hidden>
+    <div class="tiles three" role="radiogroup" data-ui-label="show_mouth">
+  <label class="tile" data-say="drawing_line"><input type="radio" name="drawing" value="line" data-ui-label="drawing_line" checked><canvas data-style="line" aria-hidden="true"></canvas></label>
+  <label class="tile" data-say="drawing_face"><input type="radio" name="drawing" value="face" data-ui-label="drawing_face"><canvas data-style="face" aria-hidden="true"></canvas></label>
+  <label class="tile" data-say="drawing_anatomy"><input type="radio" name="drawing" value="anatomy" data-ui-label="drawing_anatomy"><canvas data-style="anatomy" aria-hidden="true"></canvas></label>
+    </div>
+    <fieldset id="facingSet"><legend data-ui="facing" data-say="facing">The mouth looks</legend><div class="tiles two ways">
+    <label class="tile" data-say="facing_left"><input type="radio" name="facing" value="left" data-ui-label="facing_left" checked><canvas data-style="line" aria-hidden="true"></canvas></label>
+    <label class="tile" data-say="facing_right"><input type="radio" name="facing" value="right" data-ui-label="facing_right"><canvas class="toright" data-style="line" aria-hidden="true"></canvas></label>
+  </div></fieldset>
+  </div>
+  <label data-say="show_play"><input type="checkbox" id="readOn" data-ui-label="show_play" checked><svg class="tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span data-ui="show_play" aria-hidden="true"></span></label>
+  <div class="fold"><label data-say="theme"><input type="checkbox" id="themeOn" data-ui-label="theme_own"><span class="chip sys" id="themePic" aria-hidden="true">SYS</span><span data-ui="theme" aria-hidden="true"></span></label><button type="button" class="more" data-say="theme" data-ui-label="theme" aria-expanded="false" aria-controls="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="under" id="theme" role="radiogroup" data-ui-label="theme" hidden><div class="tiles two">
+  <label class="tile" data-say="theme_light"><input type="radio" name="theme" value="light" data-ui-label="theme_light"><span class="day" aria-hidden="true">T</span></label>
+  <label class="tile" data-say="theme_dark"><input type="radio" name="theme" value="dark" data-ui-label="theme_dark"><span class="night" aria-hidden="true">T</span></label>
+  </div></div>
+</div></fieldset>
+<fieldset id="tap"><legend data-ui="tap" data-say="tap">Tapping the word plays</legend><div class="tiles two">
+  <label class="tile say" data-say="tap_sound"><input type="radio" name="tap" value="sound" checked><svg class="blocks" viewBox="0 0 46 20" aria-hidden="true"><rect x="1" y="3" width="14" height="14" rx="0"/><rect x="15" y="3" width="14" height="14" rx="0" class="empty"/><rect x="29" y="3" width="14" height="14" rx="0" class="empty"/></svg><small data-ui="tap_sound"></small></label>
+  <label class="tile say" data-say="tap_word"><input type="radio" name="tap" value="word"><svg class="blocks" viewBox="0 0 46 20" aria-hidden="true"><rect x="1" y="3" width="14" height="14" rx="0"/><rect x="15" y="3" width="14" height="14" rx="0"/><rect x="29" y="3" width="14" height="14" rx="0"/></svg><small data-ui="tap_word"></small></label>
+</div>
+<div class="opts" id="softSet">
+  <div class="fold" id="softRow" hidden><label data-say="soft_sounds"><input type="checkbox" id="softOn" data-ui-label="soft_sounds"><svg class="said3" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 14h1.500l1.500-3 2.500 6 2-5 1.500 2H12M16 14l1.500-6 3 13 3-15 2 8H27"/></svg><span data-ui="soft_sounds" aria-hidden="true"></span></label><button type="button" class="more" data-say="soft_sounds" data-ui-label="soft_sounds" aria-expanded="false" aria-controls="softUnder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="under" id="softUnder" hidden><div class="slide" id="softBox"><div><input id="soft" type="range" data-ui-label="soft_level" min="3" max="15" step="3" value="9"><button type="button" id="softHear" class="icon" data-ui-label="soft_hear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 10C6 5.5 9 3 12.5 3 16.4 3 19 5.9 19 9.4c0 4.3-3.6 5-4.3 8.6-.5 2.4-2.3 3.3-4.1 3C9 20.7 8 19.5 8 17.9"/><path d="M15.2 9.8C15.2 8 14 7 12.7 7 11 7 9.9 8.4 10.1 10.2c.1 1 .9 1.5.9 2.6 0 .8-.4 1.3-1 1.7"/></svg></button></div></div></div>
+</div>
+</fieldset>
+<fieldset id="letters"><legend data-ui="letters" data-say="letters">Letters</legend><div class="tiles two">
+  <label class="tile" data-say="letters_clear"><input type="radio" name="letters" value="" data-ui-label="letters_clear" checked><svg class="abc" viewBox="0 -668 1340 668" aria-hidden="true"><path d="M57 0V-124H151V-544H57V-668H401V-544H309V-124H401V0ZM732 0Q671 0 635 -10Q599 -21 584 -52Q568 -82 568 -140V-668H720V-180Q720 -145 734 -134Q748 -124 786 -124H829V0ZM1091 0V-448H939V-571Q992 -571 1027 -576Q1062 -582 1086 -602Q1109 -623 1127 -668H1242V0Z"/></svg></label>
+  <label class="tile" data-say="theme_device"><input type="radio" name="letters" value="device" data-ui-label="theme_device"><span class="own" aria-hidden="true">Il1<small>SYS</small></span></label>
+</div></fieldset>
+<section id="save" class="folded"><h2><button type="button" class="more titled" data-say="offline" aria-expanded="false" aria-controls="saveUnder"><span data-ui="offline"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+  <div class="under" id="saveUnder" hidden>
+  <div id="saveBox"></div>
+  <div class="opts"><label data-say="thrifty"><input type="checkbox" id="thrifty"><span data-ui="thrifty">Never load sounds over the internet</span></label></div>
+  </div>
+</section>
+<section id="voiceSet" class="folded" hidden><h2><button type="button" class="more titled" data-say="voice_typed" aria-expanded="false" aria-controls="voiceUnder"><span data-ui="voice_typed"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+  <div class="under" id="voiceUnder" hidden><div id="voiceBox"></div></div>
+</section>
+<section class="folded"><h2><button type="button" id="aboutBtn" class="more titled" data-say="about" aria-haspopup="dialog"><span data-ui="about"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></h2></section>
+</dialog>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+<div class="head"><h1 id="aboutTitle" data-ui="about">About the Reader</h1><button type="button" id="aboutClose" class="icon" data-ui-label="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p class="first" data-ui="about_short"></p>
+<section class="folded"><h2><button type="button" class="more titled" aria-expanded="false" aria-controls="aboutWhat"><span data-ui="about_what"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+  <div class="under" id="aboutWhat" hidden><p id="intro" data-ui="intro">A free reading helper for people with dyslexia, for people with other reading difficulties, and for anyone learning to read. Letters are colored by where the mouth makes their sound, and the mouth shows how.</p>
+  <p data-ui="about_colors"></p><p id="status"></p></div>
+</section>
+<section class="folded"><h2><button type="button" class="more titled" aria-expanded="false" aria-controls="aboutPrivacy"><span data-ui="about_privacy"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+  <div class="under" id="aboutPrivacy" hidden><p data-ui="about_nothing"></p><p data-ui="own_shared"></p><p data-ui="own_files"></p></div>
+</section>
+<section class="folded"><h2><button type="button" class="more titled" aria-expanded="false" aria-controls="aboutVersions"><span data-ui="about_versions"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+  <div class="under" id="aboutVersions" hidden><p id="counts"></p><p id="versions"></p><p data-ui="off_never"></p></div>
+</section>
+<section class="folded"><h2><button type="button" class="more titled" aria-expanded="false" aria-controls="aboutSources"><span data-ui="licences"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+  <div class="under doc" id="aboutSources" hidden><p id="credits"></p><div id="sources"><p><a href="licenses.html" data-ui="licences">Sources and licenses</a></p></div>
+  <p lang="en">© 2026 Dyslexia Reader Project contributors</p></div>
+</section>
+</dialog>
+</body>
+</html>

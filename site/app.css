@@ -1,0 +1,339 @@
+/* Atkinson Hyperlegible, by the Braille Institute of America. The second part holds rarer letters and loads only when one is shown. */
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(fonts/atkinson-latin-ext-400.woff2) format("woff2");unicode-range:U+D,U+20,U+A0,U+100-107,U+10A-113,U+116-11B,U+11E-123,U+126-127,U+12A-12B,U+12E-12F,U+136-137,U+13B-13E,U+141-148,U+150-151,U+154-155,U+158-15B,U+15E-165,U+16A-16B,U+16E-173,U+178-17E,U+192,U+218-21B,U+2C7,U+2DD,U+300-301,U+303-304,U+308,U+2020,U+2113}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/atkinson-latin-ext-700.woff2) format("woff2");unicode-range:U+D,U+20,U+A0,U+100-107,U+10A-113,U+116-11B,U+11E-123,U+126-127,U+12A-12B,U+12E-12F,U+136-137,U+13B-13E,U+141-148,U+150-151,U+154-155,U+158-15B,U+15E-165,U+16A-16B,U+16E-173,U+178-17E,U+192,U+218-21B,U+2C7,U+2DD,U+300-301,U+303-304,U+308,U+2020,U+2113}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(fonts/atkinson-latin-400.woff2) format("woff2");unicode-range:U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/atkinson-latin-700.woff2) format("woff2");unicode-range:U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
+:root{color-scheme:light;--bg:#fbfaf4;--panel:#fff;--ink:#1d2126;--soft:#5a616a;--rule:#d9d6ca;--faint:#6a7077;--edge:#858a90;--act:#17406d;--on:#fff;
+  --plain:"Verdana",system-ui,sans-serif;--read:var(--script,)"Atkinson Hyperlegible",var(--plain)}
+/* The device's own letters: the font files above are then never fetched. */
+:root[data-letters=device]{--plain:system-ui,sans-serif;--read:var(--script,)var(--plain)}
+/* The dark colors appear twice: chosen by the device, or chosen on the page. */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#15171a;--panel:#1f2226;--ink:#f1efe8;--soft:#b3b8bf;--rule:#3a3f46;--faint:#8d939a;--edge:#7d848c;--act:#9cc7f5;--on:#10202f;
+}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#15171a;--panel:#1f2226;--ink:#f1efe8;--soft:#b3b8bf;--rule:#3a3f46;--faint:#8d939a;--edge:#7d848c;--act:#9cc7f5;--on:#10202f;
+}
+/* The place colors (0 at the lips, 10 in the throat). A palette is chosen in the menu; each picture there wears its own.
+   "redgreen" and "blueyellow" are for color blindness: neighbors differ in lightness too, not only in hue. Every color keeps
+   4.5:1 on the page. Measured, with the scripts that made them, in the package color-palettes. */
+:root,[data-palette=usual]{--c0:#b2403d;--c1:#a05602;--c2:#846801;--c3:#5e7700;--c4:#048149;--c5:#017d76;--c6:#027892;--c7:#196cbf;--c8:#655bbe;--c9:#8f4aa3;--c10:#a84078}
+[data-palette=redgreen]{--c0:#cc4400;--c1:#611600;--c2:#724600;--c3:#0a8446;--c4:#003c37;--c5:#025844;--c6:#095b6f;--c7:#5462ea;--c8:#550073;--c9:#8e5fb0;--c10:#9225a3}
+[data-palette=blueyellow]{--c0:#840419;--c1:#e40e00;--c2:#906c00;--c3:#4e3f00;--c4:#0c6e01;--c5:#044234;--c6:#0075c7;--c7:#2f00bc;--c8:#830fad;--c9:#6d0078;--c10:#b20078}
+/* Twice, as above: chosen by the device, or chosen on the page. */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]),:root:not([data-theme=light]) [data-palette=usual]{--c0:#fe9088;--c1:#f69c51;--c2:#d7af36;--c3:#a4c256;--c4:#5fce8c;--c5:#00cfc4;--c6:#02c8f1;--c7:#7bb8ff;--c8:#aca9ff;--c9:#d996ee;--c10:#f68dc1}
+:root:not([data-theme=light])[data-palette=redgreen],:root:not([data-theme=light]) [data-palette=redgreen]{--c0:#ff5072;--c1:#feae1a;--c2:#908200;--c3:#f3fd1f;--c4:#9bd7a7;--c5:#7ec1c8;--c6:#1a8ac1;--c7:#a1abff;--c8:#677eff;--c9:#e147d3;--c10:#f5c6fd}
+:root:not([data-theme=light])[data-palette=blueyellow],:root:not([data-theme=light]) [data-palette=blueyellow]{--c0:#f9374d;--c1:#fdcf79;--c2:#b4720e;--c3:#b7b008;--c4:#429457;--c5:#56d7cb;--c6:#75fff7;--c7:#0eace4;--c8:#b7cafd;--c9:#cf69fb;--c10:#ff81b3}}
+:root[data-theme=dark],:root[data-theme=dark] [data-palette=usual]{--c0:#fe9088;--c1:#f69c51;--c2:#d7af36;--c3:#a4c256;--c4:#5fce8c;--c5:#00cfc4;--c6:#02c8f1;--c7:#7bb8ff;--c8:#aca9ff;--c9:#d996ee;--c10:#f68dc1}
+:root[data-theme=dark][data-palette=redgreen],:root[data-theme=dark] [data-palette=redgreen]{--c0:#ff5072;--c1:#feae1a;--c2:#908200;--c3:#f3fd1f;--c4:#9bd7a7;--c5:#7ec1c8;--c6:#1a8ac1;--c7:#a1abff;--c8:#677eff;--c9:#e147d3;--c10:#f5c6fd}
+:root[data-theme=dark][data-palette=blueyellow],:root[data-theme=dark] [data-palette=blueyellow]{--c0:#f9374d;--c1:#fdcf79;--c2:#b4720e;--c3:#b7b008;--c4:#429457;--c5:#56d7cb;--c6:#75fff7;--c7:#0eace4;--c8:#b7cafd;--c9:#cf69fb;--c10:#ff81b3}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.unseen{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.55 var(--read);overflow-x:hidden}
+.doc{max-width:860px;margin:0 auto;padding:16px 16px 48px}
+button,select,textarea{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 16px;border:1.5px solid var(--act);border-radius:10px;background:none;color:var(--act);cursor:pointer}
+button.main{background:var(--act);color:var(--on);font-weight:700}
+button:disabled,[aria-disabled=true]{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+h1{font-size:22px;line-height:1.2;margin:0}
+/* The reading screen: the colored word, the mouth in all the room that is left, and the buttons at the
+   bottom, so a hand on them never covers the word. --view is the height above a phone's keyboard. */
+#reader{height:100vh;height:var(--view,100dvh);display:flex;flex-direction:column}
+#top{flex:none;display:flex;align-items:center;gap:8px;padding:4px clamp(6px,2vw,18px) 0}#top .icon{flex:none}
+/* In the menu button's row, so it takes no room from the word. */
+#preview{margin:0 auto;padding:3px 12px;border:1.5px dashed var(--edge);border-radius:8px;color:var(--soft);font-size:14px;line-height:1.3;text-align:center}
+#bar{flex:none;position:sticky;bottom:0;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;padding:6px clamp(6px,2vw,18px) max(10px,env(safe-area-inset-bottom));background:var(--bg);border-top:1.5px solid var(--rule)}
+#bar .icon{width:56px;height:56px}#bar .icon svg{width:32px;height:32px}
+#controls{display:flex;gap:clamp(0px,1.5vw,14px)}#play{justify-self:end}#play,#pace{grid-row:1;grid-column:3}
+/* Slower and faster, and how fast it is now: nine steps, without a word or a sound. */
+#bar .pace .beast{width:42px;height:28px;stroke:none;fill:var(--soft)}#bar .pace:not([aria-disabled=true]):hover .beast{fill:var(--ink)}
+#pace{justify-self:start;display:flex;align-items:center;gap:4px;height:14px}#pace i{width:6px;height:6px;border-radius:50%;border:1.5px solid var(--soft)}#pace .on{background:var(--soft)}#pace .now{width:12px;height:12px;border-color:var(--act);background:var(--act)}
+/* A phone held upright: the turtle, the arrows, the ear and the rabbit have a row of their own. */
+@media (max-width:679px){#bar{gap:0 4px;padding-top:4px}#controls{grid-column:1/-1;justify-content:space-between;width:100%;max-width:440px;justify-self:center}#ownBtn,#pace,#play{grid-row:2}#ownBtn{min-height:48px}#pace{grid-column:2}#bar #play{width:64px;height:48px}}
+.icon{width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:var(--soft)}
+.icon svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.icon .full{fill:currentColor}
+#hear{color:var(--act)}#bar #hear{width:64px;height:64px;border:2px solid var(--act)}#bar #hear svg{width:36px;height:36px}#play .off,#play.playing .on{display:none}#play.playing .off{display:inline}
+.icon:not(:disabled,[aria-disabled=true]):hover{background:var(--panel);color:var(--ink)}.icon:is(:disabled,[aria-disabled=true]){opacity:.3}
+/* The menu holds everything else. */
+#menu{position:fixed;inset:0 auto 0 0;width:min(440px,100%);max-width:none;height:100%;max-height:none;margin:0;border:0;border-inline-end:1.5px solid var(--rule);padding:8px 18px 32px;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+#menu{scroll-padding-top:72px}
+#menu::backdrop{background:rgba(0,0,0,.45)}
+.head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-8px;margin:-8px -18px 4px;padding:8px 8px 4px 18px;background:var(--bg);z-index:1}
+#menu h2{font-size:17px;line-height:1.3;margin:0 0 6px}#menu section{margin:0 0 14px}.head h1{flex:1}
+#tell{border:1.5px solid var(--edge)}#tell[aria-pressed=true]{background:var(--act);color:var(--on);border-color:var(--act)}.nosay #tell{display:none}
+/* While it is on, whatever can say its name has a quiet tint, and nothing can be changed. */
+#menu.telling{box-shadow:inset 0 0 0 4px var(--act)}.telling :is([data-say],[data-name],[data-title]){background:color-mix(in srgb,var(--act) 13%,transparent);border-radius:8px;cursor:help}.telling :is([data-say],[data-name],[data-title]).said{background:color-mix(in srgb,var(--act) 42%,transparent)}.telling :is(input,select,.one,#langBtn){pointer-events:none}
+.tri{width:22px;height:22px;fill:var(--ink);flex:none}.noplay #play{visibility:hidden}
+#flagBtn{display:none}@media (min-width:1000px){#flagBtn{display:block;flex:none;width:48px;min-height:44px;padding:8px;border:0;opacity:.5}#flagBtn:hover,#flagBtn:focus-visible{opacity:1}#flagBtn img{display:block;width:32px;height:21px;border-radius:3px}#flagBtn:empty{display:none}}
+#langBtn{width:100%;min-height:58px;display:flex;align-items:center;gap:14px;border-color:var(--edge);background:var(--panel);color:var(--ink);font-size:19px;text-align:start}#langBtn>#langName{flex:1}
+#langBtn>svg:last-child{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#langBtn[aria-expanded=true]>svg:last-child{transform:rotate(180deg)}
+#globe{flex:none;width:36px;height:36px}#globe .sea{fill:var(--bg)}#globe .rim{fill:none;stroke:var(--act);stroke-width:1.4}#globe .land{fill:var(--act);animation:turn 30s linear infinite}@keyframes turn{from{transform:translateX(-40px)}to{transform:none}}
+#langFlag{flex:none;display:flex}#langFlag:empty{display:none}#langFlag img{width:42px;height:28px}
+#menu img{border-radius:4px;box-shadow:0 0 0 1px var(--edge)}
+#language{display:grid;gap:6px;padding:8px 0 0 10px}.one{width:100%;display:flex;align-items:center;gap:14px;min-height:52px;border-color:var(--rule);color:var(--ink);text-align:start}.one[aria-current]{border:3px solid var(--act);font-weight:700}
+.opts{flex:1 0 100%;display:grid}.opts b{font-size:19px}.opts .marks,.phon{font-size:19px;font-weight:400}.opts .marks{font-family:var(--plain)}.phon::before,.phon::after{content:"/";color:var(--soft)}.phon{color:var(--soft)}
+.blocks{flex:none;width:46px;height:20px;fill:var(--act);stroke:var(--act);stroke-width:1.5}.blocks .empty{fill:none}
+.tiles{flex:1 0 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}.tiles.three{grid-template-columns:repeat(3,1fr)}.tiles.two{grid-template-columns:repeat(2,1fr)}.tile .abc{height:20px;fill:var(--ink)}.tile>.own{align-content:center;font-family:system-ui,sans-serif;font-size:25px;line-height:1.1}.own small{font-size:14px;margin-inline-start:6px}
+fieldset .tile{position:relative;display:grid;place-items:center;min-height:48px;padding:3px 6px;border:2px solid var(--edge);border-radius:12px}.tile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.tile:has(:checked){outline:4px solid var(--act);outline-offset:1px}.tile:has(:checked)::after{content:"✓";position:absolute;right:-9px;top:-9px;width:20px;height:20px;border-radius:50%;background:var(--act);color:var(--on);font:700 14px/20px system-ui,sans-serif;text-align:center}.tile:has(:focus-visible){outline-style:double;outline-width:6px}
+.tile canvas{display:block;width:100%;aspect-ratio:1.08}.no{width:44px;height:44px;fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round}
+.tile>span{width:100%;height:100%;display:grid;place-items:center;font-size:32px;font-weight:700}.sys{background:#fbfaf4;color:#1d2126}.day{background:#fbfaf4;color:#1d2126}.night{background:#15171a;color:#f1efe8}.tile>.sys{font-size:24px}@media (prefers-color-scheme:dark){.sys{background:#15171a;color:#f1efe8}}
+.beast{flex:none;width:44px;height:30px;fill:var(--ink)}.beast .cut{fill:none;stroke:var(--bg);stroke-width:1.6}.beast .eye{fill:var(--bg)}
+summary{min-height:44px;line-height:44px;margin-top:8px;font-weight:700;cursor:pointer}
+select{min-height:46px;padding:6px 10px;border:1.5px solid var(--edge);border-radius:10px;background:var(--panel);width:100%}
+#status{margin:10px 0 0;padding:8px 12px;border-inline-start:4px solid var(--act);background:var(--panel);font-size:15px}#status:empty{display:none}
+#status span{display:inline}
+.hint{font-size:15px;color:var(--soft);margin:0}.hint:empty{display:none}
+#ownBtn{justify-self:start;border:0;min-height:48px;padding:4px 6px;display:flex;gap:4px;align-items:center;color:var(--soft);font-size:15px;line-height:1.2;text-align:start}#ownBtn svg{flex:none}
+#ownBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#ownBtn[aria-expanded=true] svg{transform:rotate(180deg)}
+#own{flex:0 1 auto;overflow-y:auto;display:grid;gap:8px;width:100%;max-width:892px;margin:0 auto;padding:8px 16px 10px;text-align:start}.row{display:flex;gap:14px;align-items:center}.row .main{flex:none}
+textarea{width:100%;height:clamp(64px,14vh,130px);padding:10px 12px;resize:none;border:1.5px solid var(--edge);border-radius:10px;background:var(--panel)}
+
+#words{touch-action:pan-y pinch-zoom}
+#stage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;text-align:center;overflow:hidden}
+#words{position:relative;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;align-content:center;gap:clamp(14px,3.2vw,48px);padding:clamp(4px,3vh,34px) 0 clamp(2px,1.5vh,18px);font-family:var(--read)}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#lines line{stroke:var(--soft);stroke-width:1.6;stroke-dasharray:4 4}#lines .far{opacity:.45}#lines path{fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round}#lines path.far{stroke-width:1.4;opacity:.7}
+.side{display:flex;gap:.55em;align-items:baseline;font-size:clamp(20px,min(6.4vw,10vh),84px);line-height:1.3;white-space:nowrap;overflow:hidden;padding-top:.7em;opacity:.86;cursor:pointer}
+/* A word at the edge of the screen fades out instead of being cut. */
+#before{justify-content:flex-end;-webkit-mask-image:linear-gradient(to right,transparent 4px,#000 3.2em);mask-image:linear-gradient(to right,transparent 4px,#000 3.2em)}#after{-webkit-mask-image:linear-gradient(to left,transparent 4px,#000 3.2em);mask-image:linear-gradient(to left,transparent 4px,#000 3.2em)}.near{display:inline-flex;align-items:flex-start;flex:none}
+#word{justify-self:center;width:max-content;font-size:clamp(44px,min(15vw,max(15vh,min(26vh,84px))),124px);line-height:1.15;font-weight:700;padding:.2em .05em .06em;display:inline-flex;align-items:flex-start;white-space:nowrap;border-radius:12px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#word[role=button],#word .b[role=button]{cursor:pointer}
+#word .b[role=button]{border-radius:.12em}#word .b[role=button]:hover{background:var(--panel)}
+body.nomouth #words{flex:1}
+/* Devanagari has signs above and below the line. */
+.deva #word{line-height:1.45;font-weight:600}.deva .side{line-height:1.55}
+.b{flex:none;display:inline-flex;flex-direction:column;align-items:center;position:relative}
+/* Letters light up while their own sound is heard (lighter() in app.js): only their color gets lighter and livelier. No ground, no frame,
+   no filter, nothing moves, so a joined script stays in one piece. The lit colors --l0 to --l10 come from write/lit_colors.py. Vowels have the
+   color of the ink: on light ground they turn lighter, on dark ground, where they are white already, they get a soft shine.
+   Only the tiles of the board and the ladder light up as tiles. */
+:root,[data-palette=usual]{--l0:#e44e4c;--l1:#ca6e03;--l2:#a78401;--l3:#789700;--l4:#00a05b;--l5:#009d94;--l6:#0398b9;--l7:#1489f6;--l8:#8172f4;--l9:#b75cd1;--l10:#d74e99}[data-palette=redgreen]{--l0:#f75504;--l1:#8b2807;--l2:#985e00;--l3:#02a055;--l4:#004d46;--l5:#00755b;--l6:#097a94;--l7:#6d80fd;--l8:#76049e;--l9:#ae70da;--l10:#be2bd4}[data-palette=blueyellow]{--l0:#b40a26;--l1:#ff4835;--l2:#b18500;--l3:#6e5a04;--l4:#0e9000;--l5:#10604d;--l6:#028ff0;--l7:#4408ff;--l8:#ac08e4;--l9:#840091;--l10:#e2059a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]),:root:not([data-theme=light]) [data-palette=usual]{--l0:#ffb9b3;--l1:#febf8e;--l2:#fac70c;--l3:#b9df4e;--l4:#57ee9a;--l5:#15ecdf;--l6:#74defe;--l7:#abd1ff;--l8:#c8c8ff;--l9:#edb6fe;--l10:#ffb4d7}:root:not([data-theme=light])[data-palette=redgreen],:root:not([data-theme=light]) [data-palette=redgreen]{--l0:#fe8a97;--l1:#ffd08f;--l2:#ab9a02;--l3:#f8ffbd;--l4:#a8f6b8;--l5:#86dee7;--l6:#06a4e8;--l7:#c0c8fe;--l8:#839afe;--l9:#fe62ee;--l10:#fadeff}:root:not([data-theme=light])[data-palette=blueyellow],:root:not([data-theme=light]) [data-palette=blueyellow]{--l0:#ff7377;--l1:#ffe5b6;--l2:#d68600;--l3:#d2ca09;--l4:#43b262;--l5:#3af4e5;--l6:#b7fffa;--l7:#41c6fe;--l8:#d4e0ff;--l9:#dd95fe;--l10:#ffb0cc}}
+:root[data-theme=dark],:root[data-theme=dark] [data-palette=usual]{--l0:#ffb9b3;--l1:#febf8e;--l2:#fac70c;--l3:#b9df4e;--l4:#57ee9a;--l5:#15ecdf;--l6:#74defe;--l7:#abd1ff;--l8:#c8c8ff;--l9:#edb6fe;--l10:#ffb4d7}:root[data-theme=dark][data-palette=redgreen],:root[data-theme=dark] [data-palette=redgreen]{--l0:#fe8a97;--l1:#ffd08f;--l2:#ab9a02;--l3:#f8ffbd;--l4:#a8f6b8;--l5:#86dee7;--l6:#06a4e8;--l7:#c0c8fe;--l8:#839afe;--l9:#fe62ee;--l10:#fadeff}:root[data-theme=dark][data-palette=blueyellow],:root[data-theme=dark] [data-palette=blueyellow]{--l0:#ff7377;--l1:#ffe5b6;--l2:#d68600;--l3:#d2ca09;--l4:#43b262;--l5:#3af4e5;--l6:#b7fffa;--l7:#41c6fe;--l8:#d4e0ff;--l9:#dd95fe;--l10:#ffb0cc}
+:root{--lit:#ffefb8;--ring:#8a6800;--litink:#475365;--litsoft:#8b949e;--shine:none}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--lit:#3a4656;--ring:#f1efe8;--litink:#fff;--litsoft:#dfe3e8;--shine:0 0 .14em rgb(255 255 255/.55)}}:root[data-theme=dark]{--lit:#3a4656;--ring:#f1efe8;--litink:#fff;--litsoft:#dfe3e8;--shine:0 0 .14em rgb(255 255 255/.55)}
+.b:is(.lit,.whole *):not(.pick *,.mute){--c0:var(--l0);--c1:var(--l1);--c2:var(--l2);--c3:var(--l3);--c4:var(--l4);--c5:var(--l5);--c6:var(--l6);--c7:var(--l7);--c8:var(--l8);--c9:var(--l9);--c10:var(--l10);--ink:var(--litink);--soft:var(--litsoft);color:var(--litink)}
+.b:is(.lit,.whole *):not(.pick *,.mute) :is(.g:not(:has(.l,.two),.c),.l:not(.c,.blend)){text-shadow:var(--shine)}
+.b .g,.b .g *{transition:color .11s linear,text-shadow .11s linear}.pick{transition:background-color .11s linear,box-shadow .11s linear}
+#game .pick:is(.glows,.whole){border-color:var(--ring)!important;box-shadow:0 0 0 3px var(--ring)!important;background-color:var(--lit)!important}
+@media (prefers-reduced-motion:reduce){.pick,.b .g,.b .g *{transition:none}}@media (forced-colors:active){.b:is(.lit,.whole *):not(.mute) .g,.b:is(.lit,.whole *):not(.mute) .g *{color:Highlight}}
+/* The bouncing ball (light.js), when it is switched on: over the word and its marks. The word gets some room above for it. */
+#ball{position:absolute;top:0;left:0;border-radius:50%;background:var(--act);pointer-events:none;z-index:2}body:not(.noball) #words{padding-top:calc(clamp(4px,3vh,34px) + clamp(18px,5vh,42px))}body:not(.noball) #words.deva{padding-top:calc(clamp(4px,3vh,34px) + clamp(28px,7vh,56px))}body:not(.noball) #reader .side{align-self:end}
+@media (forced-colors:active){#ball{background:Highlight;forced-color-adjust:none}}
+/* Their pictures in the menu: a lamp and a ball. */
+.said3{width:30px;height:30px;flex:none;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Joined letters of two sounds, as in त्यो: one piece of text, so that every browser joins them. The padding holds signs above, below and beside. */
+body:not(.nocol) .blend{color:transparent;background:linear-gradient(var(--blend));-webkit-background-clip:text;background-clip:text;padding:.3em .1em;margin:0 -.1em}@media (forced-colors:active){body:not(.nocol) .blend{color:CanvasText;background:none}}
+.g{position:relative}.mute .g{color:var(--faint)}
+.ipa{display:flex;gap:.3em;font-size:.34em;line-height:1.4;font-weight:400;min-height:1.5em;padding:0 .12em;color:var(--soft);font-family:"Charis SIL","Noto Sans","Segoe UI","Helvetica Neue",system-ui,sans-serif}
+.dot{color:var(--soft);font-weight:400;padding:0 .04em}
+.v::before{font-family:var(--plain);position:absolute;left:0;right:0;top:-.42em;font-size:.5em;line-height:1;color:var(--soft);font-weight:400}
+.vl::before,.vs::before{top:-.1em}.vl::before{content:"¯"}.vs::before{content:"˘"}.ve::before{content:"ə";top:-.5em}
+.deva .ve::before{top:-.25em}
+.dg{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.12em;text-decoration-color:var(--soft)}
+.side .ipa{font-size:.6em}body.haslines .ipa{margin-top:1.5em}body.haslines .side .ipa{margin-top:1.1em}
+body.noipa .ipa,body.nodots .dot{display:none}
+/* Arcs instead of dots: the dots keep their places without any width, and the word gets room below. */
+body.arcs #words .dot{width:0;padding:0;overflow:hidden;color:transparent;display:inline-block;height:1em;vertical-align:top}body.arcs #word{padding-bottom:.24em}body.arcs.low #word{padding-bottom:.32em}
+body.arcs.haslines .ipa{margin-top:1.9em}body.arcs.haslines .side .ipa{margin-top:1.4em}body.arcs.low.haslines .ipa{margin-top:2.1em}body.arcs.low.haslines .side .ipa{margin-top:1.5em}
+#sylSet .pic{font:700 26px/1.15 var(--read);padding-bottom:.2em}#dotsPic i,#sylSet .pic i{font-style:normal;color:var(--soft);font-weight:400}#menu .arc span{position:relative;margin:0 .03em}#menu .arc span::after{content:"";position:absolute;left:0;right:0;top:1.12em;height:.17em;border:solid var(--soft);border-width:0 0 2px;border-radius:0 0 50% 50%/0 0 100% 100%}
+body.novow .v::before{content:none}body.nocol .c{color:inherit!important}
+.c0{color:var(--c0)}.c1{color:var(--c1)}.c2{color:var(--c2)}.c3{color:var(--c3)}.c4{color:var(--c4)}.c5{color:var(--c5)}.c6{color:var(--c6)}.c7{color:var(--c7)}.c8{color:var(--c8)}.c9{color:var(--c9)}.c10{color:var(--c10)}
+#note{position:absolute;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);margin:0;padding:12px 22px;border-radius:16px;background:var(--panel);border:1.5px solid var(--rule);font-size:18px;line-height:1.45;color:var(--ink);text-wrap:balance}#note progress{display:block;width:min(70vw,360px);height:18px;accent-color:var(--act)}#note:empty{display:none}
+#note button{display:block;min-height:48px;margin:14px auto 4px;padding:8px 22px;font-size:17px}
+#askRow{position:relative;z-index:1;flex:none;height:0}#ask{position:absolute;top:6px;right:clamp(8px,3vw,28px);width:56px;height:56px;padding:0;border-width:2px;border-radius:50%;background:var(--panel);font-size:30px;font-weight:700;line-height:1}#ask[aria-expanded=true]{background:var(--act);color:var(--on)}body.nomouth :is(#ask,#swap){top:auto;bottom:6px}
+#swap{position:absolute;top:6px;left:clamp(8px,3vw,28px);width:48px;height:48px;padding:0;border-width:2px;border-radius:50%;background:var(--panel);display:grid;place-items:center}#swap svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#swap[aria-expanded=true]{background:var(--act);color:var(--on)}
+#mouth{flex:1;min-height:0;container-type:size;display:grid;place-items:center;overflow:hidden}
+#mouth canvas{grid-area:1/1;display:block;width:min(100cqw,calc(100cqh*var(--shape,1.08)));aspect-ratio:var(--shape,1.08)}#mouthView{border-radius:14px}
+/* The picture ends softly along a curve (edge() in mouth.js). This lies still over the drawing, so moving the mouth costs nothing more. */
+.fade{pointer-events:none}
+@container (max-height:80px){#mouth canvas{display:none}}
+/* Facing right, for languages read from right to left: every mouth picture is mirrored, so mouth.js draws as always. */
+:root[data-facing=right] :is(#mouth,.tiles:not(.ways)) :is(canvas,.fade),.ways .toright{transform:scaleX(-1)}
+body.nomouth #mouth{display:none}
+/* In very low or zoomed-in windows the word and the buttons stay on the screen together. The mouth gets what is left, and goes first. */
+@media (max-height:340px){#reader{height:auto;min-height:100vh;min-height:var(--view,100dvh)}#stage{flex:1 0 auto}#mouth{flex:1 1 0}#bar{padding-block:2px}#bar .icon{width:48px;height:48px}#bar #hear{width:52px;height:52px}#words{padding-block:2px}#own{padding-block:4px}}
+/* What was tapped is marked at once, and pulses while its sound is still on the way. */
+.icon.tapped{background:var(--panel)}.wait{animation:pulse 1s ease-in-out infinite alternate;outline:2px dashed var(--act);outline-offset:2px}@keyframes pulse{to{opacity:.4}}
+/* i and l are narrow. A finger gets at least 32 px, over the edges of their neighbors. */
+#word .b.slim{z-index:1}#word .b.slim::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:32px;margin-left:-16px}
+#ownAsk{width:46px;padding:0;border-radius:50%;font-weight:700;font-size:20px}#ownAsk[aria-expanded=true]{background:var(--act);color:var(--on)}#ownMore .hint+.hint{margin-top:6px}
+/* Colors chosen by the device: drawings follow the text color, and what is switched on stays visible. */
+@media (forced-colors:active){.wait{outline-color:Highlight}.beast,.tri,.icon .full,#globe .land{fill:CanvasText}#pace .on{background:Highlight;forced-color-adjust:none}.beast .cut,.no{stroke:CanvasText}.beast .cut{stroke:Canvas}.beast .eye,.blocks .empty{fill:Canvas}.blocks{fill:Highlight;stroke:Highlight}#tell[aria-pressed=true],.said,#text button.now,#word .b.on,.tile:has(:checked){outline:4px solid Highlight}}
+
+.slide{margin:6px 0}.slide>div:last-child{display:flex;align-items:center;gap:10px}output{min-width:3em;text-align:end}
+input[type=range]{flex:1 1 90px;accent-color:var(--act);min-height:44px}
+fieldset{border:0;border-top:1.5px solid var(--rule);padding:8px 0 0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}
+legend{padding:0;font-weight:700;float:left;width:100%;line-height:36px}
+fieldset label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;margin:0;accent-color:var(--act);flex:none}
+#text{font:20px/1.5 var(--read);display:flex;flex-wrap:wrap;gap:4px 2px}
+#text button{min-width:32px;font:inherit;color:var(--ink);border:0;border-radius:6px;padding:5px 4px;min-height:44px}
+#text button.none{text-decoration:underline dotted var(--soft);text-underline-offset:6px}
+#text button.now{background:var(--act);color:var(--on)}
+.deva#text{line-height:1.8}
+footer{margin-top:26px;border-top:1.5px solid var(--rule);padding-top:12px;font-size:15px;color:var(--soft)}
+a{color:var(--act)}footer p,.doc p{margin:0 0 8px;max-width:70ch}
+.doc table{border-collapse:collapse;width:100%;font-size:15px;margin:0 0 18px;overflow-wrap:anywhere}.doc td,.doc th{text-align:start;vertical-align:top;padding:6px 8px 6px 0;border-bottom:1px solid var(--rule)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#saveBox,#voiceBox{flex-basis:100%;width:100%}:is(#saveBox,#voiceBox) p{margin:.3em 0 .6em}:is(#saveBox,#voiceBox) button{margin:0 8px 8px 0;min-height:44px}:is(#saveBox,#voiceBox) progress{display:block;width:100%;height:14px;margin:0 0 10px;accent-color:var(--soft)}
+.packs{display:grid;gap:4px;margin:0 0 10px}.packs label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:4px 0}.packs input{flex:none;width:20px;height:20px;margin:3px 0 0}.packs small{opacity:.8}.packs .have{color:var(--soft)}.packs .have small{opacity:1}.packs .have b{color:var(--ink)}.packs .have button{margin-left:30px!important}
+.lost{max-width:560px;margin:0 auto;padding:28px 20px}.lost h2{margin:28px 0 8px;font-size:1.35rem}.lost a{display:flex;align-items:center;gap:16px;min-height:64px;padding:10px 16px;border:1px solid var(--edge);border-radius:12px;background:var(--panel);color:var(--ink);font-weight:700;text-decoration:none}.lost a:hover,.lost a:focus-visible{border-color:var(--act)}.lost small{display:block;color:var(--soft);font-weight:400}
+/* How the English vowel marks look. Everything is drawn, not typed, except ə and the small letters, so the marks
+   look the same in the Reader's letters and the device's own. Sizes follow the word (em). Marks are always gray:
+   colors mean where the tongue is, and only consonants have them. */
+.mkw .g{white-space:pre}.mkw .l{position:relative}
+.t-long::before,.t-wide::before,.t-short::before,.t-up::before{position:absolute;box-sizing:border-box;color:var(--soft);pointer-events:none}
+.t-long::before,.t-wide::before{content:"";top:.06em;left:50%;width:.42em;margin-left:-.21em;border-top:max(1.5px,.06em) solid}
+.t-wide::before{left:.05em;right:.05em;width:auto;margin:0}
+.t-short::before{content:"";top:-.05em;left:50%;width:.42em;height:.17em;margin-left:-.21em;border:solid;border-width:0 0 max(1.5px,.055em);border-radius:0 0 50% 50%/0 0 100% 100%}
+/* The big word is bold, and the dot of its i is larger: its marks stand a little higher. */
+#word .t-long::before,#word .t-wide::before{top:-.04em}#word .t-short::before{top:-.135em}
+.t-up::before{content:attr(data-top);top:-.6em;left:50%;transform:translateX(-50%);font:400 .4em/1 var(--plain);white-space:nowrap}
+/* Letters that belong together have one sign everywhere: a square bracket on its side, its base just below the tails of y and g, or above
+   when the reader chose that. Not an arc: in German and French schools an arc below means a syllable. */
+.mkw :is(.j-line,.j-line-below,.j-line-above,.j-team){position:relative}
+:is(.scoop,.pattern-below,.pattern-above){position:relative;display:inline-flex;align-items:flex-start;flex:none}
+:is(.j-line,.j-line-below,.j-line-above,.j-team,.scoop,.pattern-below,.pattern-above)::after{content:"";position:absolute;box-sizing:border-box;left:.04em;right:.04em;top:calc(1.08em + var(--down,0em));height:.1em;border:max(1.5px,.045em) solid var(--soft);border-top:0;pointer-events:none}
+:is(.j-line-above,.pattern-above)::after{top:-.02em;height:.12em;border-top:max(1.5px,.045em) solid var(--soft);border-bottom:0}
+#word .pattern-above::after{top:-.1em}.j-line-above::after{top:-.2em}#word .j-line-above::after{top:-.26em} /* above the ˘ of the next letter, as in "ship" */
+.pattern-above:has(.t-up)::after{top:-.3em} /* above the ə of "care" */
+/* The simple scheme: a small heart under the part learned by heart. The heart is gray
+   like the other marks, because colors mean tongue position. It hangs below the tail of a y. */
+.t-heart-below,.t-heart-above{position:relative}
+:is(.t-heart-below,.t-heart-above)::after{content:"";position:absolute;left:50%;top:calc(1em + var(--down,0em));width:.26em;height:.235em;margin-left:-.13em;background:var(--soft);clip-path:polygon(50% 24%,51% 21%,54% 12%,62% 4%,74% 0%,87% 3%,96% 13%,100% 27%,96% 42%,87% 56%,74% 69%,62% 80%,54% 90%,51% 97%,50% 100%,49% 97%,46% 90%,38% 80%,26% 69%,13% 56%,4% 42%,0% 27%,4% 13%,13% 3%,26% 0%,38% 4%,46% 12%,49% 21%);pointer-events:none}
+.t-heart-below.tail::after{top:calc(1.13em + var(--down,0em))}
+.t-heart-above::after{top:-.2em}
+/* German: a short thick bar below a long vowel, a point below a short one. They share the height of the bracket, because they
+   never stand under the same letters. */
+.t-bar,.t-point{position:relative}:is(.t-bar,.t-point)::after{content:"";position:absolute;left:50%;pointer-events:none}
+.t-bar::after{top:calc(1em + var(--down,0em));width:.36em;margin-left:-.18em;border-top:max(2px,.085em) solid var(--soft)}
+.t-point::after{top:calc(.98em + var(--down,0em));margin-left:-.07em;border:.07em solid var(--soft);border-radius:50%}
+.t-bar.tail::after{top:calc(1.15em + var(--down,0em))}.t-point.tail::after{top:calc(1.13em + var(--down,0em))} /* only y: Typ */
+/* Silent letters: faded, or with a thin slash when the reader chose that. */
+.q{color:var(--faint)}
+body.noquiet .q,body.slash .q{color:inherit}
+body.slash:not(.noquiet) .q::after{content:"";position:absolute;left:50%;top:.22em;height:.8em;border-left:max(1px,.028em) solid var(--soft);transform:rotate(28deg);pointer-events:none}
+/* "Vowel marks" switched off in the menu. The bracket at sh and ng stays, as before. */
+body.novow :is(#words,#page) :is(.t-long,.t-wide,.t-short,.t-up)::before,body.novow :is(#words,#page) :is(.scoop,.pattern-below,.pattern-above,.j-team,.t-heart-below,.t-heart-above,.t-bar,.t-point)::after{content:none}
+/* The two pictures in the menu: "make" with a faded and with a slashed e, whatever is chosen. */
+#quiet b{font:700 30px/1.15 var(--read)}#quietPic{font:700 22px/1.15 var(--read)}#quietPic .l,#fadeE{color:var(--faint)}
+#slashE::after{content:"";position:absolute;left:50%;top:.22em;height:.8em;border-left:2px solid var(--soft);transform:rotate(28deg)}
+#vowSet .pic{display:inline-flex;align-items:flex-start;font:700 30px/1.15 var(--read);padding:.35em 0 .3em}#vowSet .ipa,#vowSet .dot,#vowPic :is(.ipa,.dot){display:none}
+#vowPic{--down:0em;display:inline-flex;align-items:flex-start;gap:.36em;font:700 24px/1.15 var(--read);padding:.3em 0 .32em}
+.under .strip{width:88%}
+.tile>.strip{display:flex;width:86%;height:34px;border-radius:7px;overflow:hidden}.strip i{flex:1;height:100%}.strip i:nth-child(1){background:var(--c0)}.strip i:nth-child(2){background:var(--c1)}.strip i:nth-child(3){background:var(--c2)}.strip i:nth-child(4){background:var(--c3)}.strip i:nth-child(5){background:var(--c4)}.strip i:nth-child(6){background:var(--c6)}.strip i:nth-child(7){background:var(--c7)}.strip i:nth-child(8){background:var(--c10)}
+.tiles canvas{width:58px;height:auto;max-width:100%}
+@media (forced-colors:active){.strip{forced-color-adjust:none}}
+/* An arrow beside a line of the menu opens the choices that belong to it. */
+.fold{display:flex;align-items:center;gap:8px}.fold label{flex:1;min-width:0}.more{flex:none;width:52px;min-height:48px;display:grid;place-items:center;padding:0;border:1.5px solid var(--edge);border-radius:10px;background:none;color:var(--ink)}
+.more svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.more[aria-expanded=true] svg{transform:rotate(180deg)}[hidden]:is(.more,.under){display:none}
+.under{margin:6px 0 14px 10px;padding-inline-start:12px;border-inline-start:3px solid var(--rule)}.under fieldset{margin-top:8px;padding-top:4px}.under fieldset:first-child{border-top:0;margin-top:0;padding-top:0}
+/* The w sound is made at the lips and at the back of the mouth at once, so the lip color turns softly into the color of k,
+   slanted like /. The blend covers the height of the letter: --t is its top and --h its height. The plain layer under it
+   colors whatever sticks out: the tail of the q in "acquire". */
+.mkw .two{--t:.38em;--h:.54em}.mkw .two.tall{--t:.21em;--h:.71em}
+:root[data-letters=device] .mkw .two{--t:.36em;--h:.6em}:root[data-letters=device] .mkw .two.tall{--t:.18em;--h:.78em}
+/* --down: a line of the small words is higher than one of the big word, so the letters stand lower in it. All signs below follow. */
+#words{--down:0em}.side{--down:.075em}
+body:not(.nocol) .mkw .two{color:transparent;background:linear-gradient(to bottom right,var(--c0) 28%,var(--c7) 72%) 0 calc(var(--t) + var(--down))/100% var(--h) no-repeat,linear-gradient(var(--c0) calc(var(--t) + var(--down)),var(--c7) 0);-webkit-background-clip:text;background-clip:text}
+@media (forced-colors:active){:is(.t-heart-below,.t-heart-above)::after{background:CanvasText;forced-color-adjust:none}body:not(.nocol) .mkw .two{color:CanvasText;background:none}}
+/* A lesson: its steps under the top row, on the same stage as everything else. */
+#lesson{flex:none;display:flex;align-items:center;gap:4px;width:100%;max-width:760px;margin:0 auto;padding:4px clamp(4px,2vw,18px) 0}#lesson>.icon{flex:none;width:44px;height:48px}
+#lessonSteps{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+#lessonSteps button{display:grid;justify-items:center;align-content:center;gap:1px;min-height:58px;padding:3px 0;border:1.5px solid var(--edge);color:var(--ink);line-height:1.15}
+#lessonSteps svg,#lessonSteps b{height:26px}#lessonSteps svg{width:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#lessonSteps b{font-size:23px;line-height:24px}#lessonSteps span{font-size:clamp(12.5px,3.9vw,14px);white-space:nowrap}
+#lessonSteps .big{border:2.5px solid var(--act)}#lessonSteps .big svg{stroke-width:1.500}#lessonSteps .big span{letter-spacing:-.02em}
+#lessonSteps [aria-current]{background:var(--act);border-color:var(--act);color:var(--on)}
+#pageBtn[aria-pressed=true]{background:var(--act);color:var(--on)}#pageBtn.none{visibility:hidden}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:6px}#lessons details{margin-bottom:6px}#lessons summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 4px;font-size:19px;cursor:pointer;list-style:none}#lessons summary::-webkit-details-marker{display:none}#lessons summary::after{content:'';width:9px;height:9px;border:solid currentColor;border-width:0 2.2px 2.2px 0;transform:translateY(-3px) rotate(45deg)}#lessons [open]>summary::after{transform:translateY(2px) rotate(225deg)}#lessonNow{flex:1;min-width:0;font-weight:400;text-align:end;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lessons [aria-current]{border:3px solid var(--act)}#lessons button{width:100%;min-height:48px;padding:4px 10px;border-color:var(--edge);background:var(--panel);color:var(--ink);font-size:19px;text-align:start}
+.inlesson #words{padding-top:clamp(12px,3.6vh,40px)}
+/* On the board and the ladder the letters stand on tiles, everywhere else the word is one word. */
+:is([data-step=board],[data-step=ladder]) #word .b[role=button]{background:var(--panel);box-shadow:0 0 0 1.5px var(--edge);margin:-.34em .05em 0;padding:.34em .04em .12em;min-width:.62em} /* room for a mark: above it, at its ends and over the dot of an i */
+[data-step=sound] #word .b{padding-inline:.18em}
+/* A script whose letters join is one word there too. */
+#reader .deva #word .b[role=button]{background:none;box-shadow:none!important;margin:0;padding:0;min-width:0}
+.paged #mouth{display:none}
+#page{--down:.075em;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;width:100%;max-width:760px;margin:0 auto;padding:4px 14px 24px;text-align:start;font:clamp(21px,5.600vw,28px)/1.3 var(--read);border-top:1.5px solid var(--rule)}
+#page p{margin:.5em 0 0;display:flex;flex-wrap:wrap;gap:0 .1em}#page .title{font-weight:700;font-size:1.15em}#page .cards{gap:8px}
+#page button{display:inline-flex;align-items:flex-start;min-height:44px;padding:.28em .16em .3em;border:0;border-radius:8px;color:var(--ink);font:inherit;white-space:nowrap}
+#page .cards button{padding-inline:.6em;border:1.5px solid var(--edge)}#page .ipa{display:none}
+#page [aria-current]{background:var(--rule);outline:2px solid var(--act)}
+@media (max-height:480px){#lessonSteps button{min-height:44px}#lessonSteps span{display:none}.paged #words{display:none}}
+@media (forced-colors:active){.fade{display:none}#lessonSteps [aria-current],#page [aria-current]{outline:4px solid Highlight}}
+/* The board, the ladder and the maze of a lesson (board.js, maze.js, bigword.js). They stand under the word, where the whole page stands. */
+#game{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;width:100%;max-width:640px;margin:0 auto;padding:4px 10px 10px;border-top:1.5px solid var(--rule)}
+.game #words{padding:clamp(12px,2vh,24px) 0 4px}.game #word{font-size:clamp(40px,min(15vw,11vh),84px)}.game .side{visibility:hidden}[data-step=maze] .side{visibility:visible}
+:is([data-step=board],[data-step=ladder]).isword #word .b[role=button]{box-shadow:0 0 0 2.5px var(--act)!important}
+[data-step=big].isword #word,.isword .deva #word{box-shadow:0 0 0 2.5px var(--act)}
+#game .tools{display:flex;gap:4px;justify-content:center;min-height:48px}#game .tools button{width:52px;height:48px;padding:7px;border:0}#game .tools :is(.out,.like){width:74px}#game .tools .twin{width:62px}#game .tools button:disabled{opacity:.35}
+#game svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.k0{fill:var(--c0);stroke:var(--c0)}.k4{fill:var(--c4);stroke:var(--c4)}.k7{fill:var(--c7);stroke:var(--c7)}
+#game .field{display:flex;gap:12px}#game .rows{flex:1;min-width:0;display:grid;gap:8px;align-content:start}
+.letters{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}.letters.wrap{grid-auto-flow:row;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+#game .pick{--down:0em;display:flex;align-items:flex-start;justify-content:center;min-height:52px;padding:.34em 0 0;border:1.5px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);font:700 clamp(21px,6.4vw,27px)/1.2 var(--read);white-space:nowrap}
+#game .pick .ipa{display:none}#game .pick[aria-pressed=true]{border-color:var(--act);box-shadow:0 0 0 2px var(--act);background:var(--rule)}
+#game .pick.off{border-style:dashed;background:none;opacity:.5}#game .pick.aim{border:3px dashed var(--c1)}#game .pick.away{visibility:hidden}#game .pick:disabled{opacity:.18;cursor:default}
+.rail{flex:none;width:108px;max-height:172px;overflow-y:auto;margin:0;padding:0 0 0 0;list-style:none;border:solid var(--edge);border-width:0 4px;position:relative}
+.rail li{height:43px;border-bottom:4px solid var(--edge);box-sizing:border-box}.rail button{--down:.075em;display:flex;align-items:flex-start;justify-content:center;width:100%;min-height:39px;height:39px;padding:.18em 0 0;border:0;border-radius:0;color:var(--ink);font:700 22px/1.2 var(--read)}.rail .ipa,.rail .dot{display:none}
+#game .goal{padding:4px;color:var(--act);background:var(--panel)}.goal:not(.tapped){animation:goal 1.8s ease-in-out infinite}@keyframes goal{50%{background:var(--rule)}}
+#game .retry{display:block;width:64px;height:64px;margin:24px auto;padding:14px}
+.maze{--leaf:#3d7f54;--road:#f3e6c4;--walk:#bfd9f2;--gold:#b8860b;position:relative;width:calc(var(--u)*300);height:calc(var(--u)*276);margin:6px auto 0;border-radius:16px;overflow:hidden;overflow:clip;background:#2f6b45;user-select:none;-webkit-user-select:none;touch-action:pinch-zoom}
+[data-step=maze] #game{--u:clamp(.62px,min((100vw - 20px)/300,47vh/276,(100vh - 335px)/276),1.5px)}.land{position:absolute;inset:0 auto auto 0;transition:transform .45s ease-in-out}.land.still{transition:none}
+.land>svg{position:absolute;inset:0}.maze .leaf{fill:var(--leaf);stroke:none}.maze .road{stroke:var(--road);stroke-width:76}.maze .walk{stroke:var(--walk);stroke-width:60}.maze .gold{stroke:var(--gold);stroke-width:5}
+#game .maze button{position:absolute;display:grid;place-items:center;min-height:0;padding:0;border:0;border-radius:14px;background:none;color:#1d2126;font:700 calc(var(--u)*23.5)/1 var(--read);white-space:nowrap}
+.maze .far{cursor:default}.maze .next::after{content:"";position:absolute;inset:2%;border-radius:12px;border:3px dotted #17406d;animation:glow 1.8s ease-in-out infinite}@keyframes glow{50%{opacity:.35}}
+/* The first move: rays turn slowly behind the word, which stands still and covers the middle. */
+.maze .rays{position:absolute;aspect-ratio:1;pointer-events:none;-webkit-mask:radial-gradient(closest-side,#000 62%,transparent);mask:radial-gradient(closest-side,#000 62%,transparent)}
+.maze .rays i{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#ffb300 0 11deg,#fff3 11deg 13deg,transparent 13deg 28deg,#fff3 28deg 30deg);animation:turn 16s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}
+#game .maze .rays+.next,#game .maze:has(.rays) .next{background:var(--road);box-shadow:0 0 0 3px var(--road)}
+#game .maze .long{font-size:calc(var(--u)*20.5)}#game .maze .longer{font-size:calc(var(--u)*15.5)}#game .maze .here{background:#17406d;color:#fff;box-shadow:0 0 0 3px var(--road)}#game .maze .lead svg{color:#17406d;stroke-width:3}#game .maze button svg{position:absolute;right:2px;bottom:1px;width:20px;height:20px}
+.shelf{display:grid;gap:12px;padding-top:6px}.card{border:1.5px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--panel)}#game .art{height:auto;max-height:46vh;aspect-ratio:16/9;stroke:none;stroke-width:1}
+.card p{--down:.075em;display:flex;flex-wrap:wrap;gap:0 .1em;margin:0;padding:4px 10px 10px;font:clamp(21px,5.6vw,26px)/1.3 var(--read);text-align:start}.card button{display:inline-flex;align-items:flex-start;min-height:44px;padding:.28em .16em .3em;border:0;border-radius:8px;color:var(--ink);font:inherit;white-space:nowrap}.card .ipa{display:none}
+#game :is(.fork,.hearall){width:46px;height:46px;padding:6px;color:var(--act)}#game .fork{border:2px dashed var(--soft);border-radius:10px;color:var(--soft);margin:0 4px}.fork .took{stroke:var(--act);stroke-width:4}
+.mazeover #game{flex-shrink:0;max-height:75%}
+@media (max-width:599px){#lessonSteps:has(:nth-child(5)){grid-auto-flow:row;grid-template-columns:repeat(4,1fr)}#lessonSteps:has(:nth-child(5)) button{min-height:46px}#lessonSteps:has(:nth-child(5)) :is(svg,b){height:22px}}
+/* A phone on its side: the word on the left, the game on the right. */
+@media (min-width:560px) and (max-height:480px){.game #stage{flex-direction:row;align-items:center}.game #words{flex:1 1 40%;min-width:0}.game #word{font-size:clamp(34px,7vw,56px)}.game #mouth,.game .side{display:none}#game{flex:1 1 60%;align-self:stretch;border-top:0;border-inline-start:1.5px solid var(--rule)}.game #words{grid-template-columns:1fr}[data-step=maze] #game{--u:clamp(.5px,min(50vw/300,(100vh - 200px)/276),1.5px)}#game .tools{min-height:42px}#game .tools button{height:42px}#game .rows{gap:4px}#game .pick{min-height:46px;padding-top:.24em}.rail{max-height:146px}}
+@media (prefers-reduced-motion:reduce){.goal,.maze .next::after,.maze .rays i{animation:none!important}.land{transition:none!important}}
+@media (forced-colors:active){.maze .rays{display:none}#game .pick[aria-pressed=true],:is([data-step=board],[data-step=ladder]).isword #word .b[role=button]{outline:3px solid Highlight}.maze{background:Canvas}.maze .road,.maze .walk{stroke:Canvas}.maze .leaf{fill:GrayText}#game .maze button{color:CanvasText}#game .maze .here{outline:4px solid Highlight;color:CanvasText}}
+/* Build a big word (bigword.js): friends with a part of the word on their shirt. Joined friends stand close, as one word. */
+.bigs{display:flex;justify-content:center;gap:6px}#game .bigs button{display:flex;align-items:center;justify-content:center;gap:3px;min-width:48px;min-height:44px;padding:0 9px;border:1.5px solid var(--edge);border-radius:12px}.bigs i{width:7px;height:7px;border-radius:50%;background:var(--soft)}#game .bigs [aria-current]{border-color:var(--act);box-shadow:0 0 0 2px var(--act);background:var(--rule)}.bigs .done i{background:var(--act)}
+.friends{--u:min((var(--room,100vw) - 80px)/var(--n),46px);display:flex;justify-content:center;align-items:flex-end;padding:12px 0 6px}.friends button{position:relative;flex:var(--w) 1 0;max-width:calc(var(--w)*30px + 6px);min-width:44px;height:122px;margin:0 clamp(2px,1vw,5px);padding:0;border:0;transition:margin .45s ease-in-out;touch-action:manipulation}
+#game .friend svg{position:absolute;left:50%;bottom:0;width:84px;height:118px;margin-left:-42px;overflow:visible}#game .shirt{--down:0em;position:absolute;inset:auto 0 24px;display:flex;align-items:flex-start;justify-content:center;height:50px;padding:.34em 0 0;border:1.5px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);font:700 min(calc(var(--u)*1.12),30px)/1.2 var(--read);white-space:nowrap}.shirt .ipa{display:none}
+.friend.met .shirt{border-color:var(--act)}.friends .held{margin:0 -1px}.friends .held .shirt{border-radius:0;border-color:var(--act);border-width:2.500px}.friends .held:first-child .shirt{border-start-start-radius:10px;border-end-start-radius:10px}.friends .held.last .shirt{border-start-end-radius:10px;border-end-end-radius:10px}.friends .held.last{margin-inline-end:8px}
+.friend.hi svg,.friend.hi .shirt{animation:hop .5s ease-out}.friend.hi .arm{transform-origin:12px 62px;animation:wave .3s ease-in-out 3 alternate}@keyframes hop{40%{transform:translateY(-9px)}}@keyframes wave{to{transform:rotate(16deg)}}
+#game .join{display:block;width:96px;height:52px;margin:6px auto 0;padding:9px 14px;border:2px solid var(--act);border-radius:26px;color:var(--act)}#game .join.ready{background:var(--act);color:var(--panel)}#game .prize .art{margin:10px auto 0;border-radius:14px;max-width:420px;max-height:27vh}
+@media (min-width:560px) and (max-height:480px){.friends{--room:58vw;padding-top:4px}.foot{display:flex;justify-content:center;align-items:center;gap:14px}#game .join{margin:0}#game .prize .art{margin:0;height:104px;width:185px;max-height:none}}
+@media (prefers-reduced-motion:reduce){.friend.hi *,.friend.hi{animation:none!important}.friends button{transition:none}}
+/* On a small screen the parts of a lesson fold away behind an arrow while a game is open, so that the game gets their room. */
+#partsBtn{display:none;flex:none;align-items:center;gap:6px;min-height:44px;padding:4px 10px;border:1.5px solid var(--edge);border-radius:12px;color:var(--ink);font:inherit;font-size:15px}
+#partsBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}#partsBtn .turn{width:16px;height:16px;transition:transform .15s}#partsBtn[aria-expanded=true] .turn{transform:rotate(180deg)}
+@media (max-width:599px),(max-height:480px){.game #partsBtn{display:flex}.game #lesson{display:none}.game.parts #lesson{display:flex}.game.parts #lessonSteps span{display:block}}
+@media (min-width:600px) and (min-height:481px){[data-step=maze] #game{--u:clamp(.62px,min(47vh/276,(100vh - 460px)/276),1.5px)}}
+/* Every choice is a row of low tiles, about as tall as a line with a check box. */
+#menu .tile>b{font-size:25px!important}#menu .tile>:is(.day,.night){border-radius:8px;font-size:22px;line-height:38px}#menu .tile>.own{display:block;text-align:center;font-size:22px;line-height:38px}
+@media (max-width:359px){#menu .tile>b{font-size:21px!important}#tap .tile .blocks{display:none}}
+/* The calmer menu: small pictures beside the names, whole titles that open, and "tap a word" side by side. */
+.mini{flex:none;width:40px;height:37px}.chip{flex:none;min-width:44px;height:28px;padding:0 6px;border-radius:7px;border:1.5px solid var(--edge);display:grid;place-items:center;font:700 15px/1 system-ui,sans-serif}.chip.day,.chip.night{font-size:19px}
+.fold[hidden]{display:none}.fold label>span:not(.phon,.chip){flex:1}
+#save{margin-top:18px!important}#saveUnder .opts label{gap:10px}#menu .folded,#about .folded{margin:0;border-top:1.5px solid var(--rule)}.folded h2{margin:0!important}
+.more.titled{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;border-radius:0;padding:0 14px 0 0;font:700 17px/1.3 var(--read);text-align:start}
+#tap .tile{display:flex;justify-content:center;gap:8px;color:var(--soft)}#tap .tile small{font-size:16px;line-height:1.2}#tap .tile .blocks{opacity:.45;width:37px;height:16px}
+#tap .tile:has(:checked){color:var(--ink);font-weight:700;background:var(--panel)}#tap .tile:has(:checked) .blocks{opacity:1}
+#about{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;padding:8px max(18px,calc(50% - 350px)) 40px;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+#about .head{margin-inline:0;padding-inline:0}#about .first{font-size:20px;line-height:1.5;margin:10px 0 22px}#about .under p{max-width:70ch;margin:0 0 10px}
+/* A short phone in an activity: one row again, so the mouth keeps its place. "My text" waits outside the activity. */
+@media (max-width:679px) and (max-height:600px){.game #bar{grid-template-columns:1fr auto}.game #ownBtn{display:none}.game #bar #controls{grid-column:1;max-width:none}.game #bar #play{grid-row:1;grid-column:2;width:44px}.game #bar .icon{width:48px;height:52px}.game #bar #hear{width:56px;height:56px}.game #pace{grid-row:2;grid-column:1/-1;justify-self:center;height:12px}}
+/* A very low window, or a page made much larger: one row, without the dots. */
+@media (max-width:679px) and (max-height:340px){#bar{grid-template-columns:auto 1fr auto}#controls{grid-column:2;grid-row:1}#bar #ownBtn,#bar #play{grid-row:1}#pace{display:none}#bar #play{width:48px}#ownBtn{font-size:13px}}
+
+#softSet{margin-top:10px}#softBox input{flex:1;min-width:0}
+/* Longer names and words than in English */
+#preview{min-width:0;overflow-wrap:anywhere;hyphens:auto}#lessonSteps span{letter-spacing:-.01em}
+@media (max-width:379px){#lessonSteps span{font-size:11.5px}#preview{font-size:12px}}
+@media (max-width:339px){#lessonSteps span{font-size:10.5px}}
+#lessonSteps b.tight{font-size:17px}
+
+#regionNote{margin:10px 0 0;padding:8px 12px;border-inline-start:4px solid var(--act);background:var(--panel);font-size:15px}#regionNote[hidden]{display:none}
+/* The regions of one language: two or more buttons side by side */
+#regions{display:flex;margin-top:10px;border:2px solid var(--act);border-radius:12px;overflow:hidden}#regions[hidden]{display:none}#regions button{flex:1 1 0;min-width:0;min-height:52px;padding:6px 8px;border:0;border-radius:0;background:var(--panel);color:var(--ink);font-size:17px;overflow-wrap:anywhere}#regions button[aria-pressed=true]{background:var(--act);color:var(--on);font-weight:700}#regions button:focus-visible{outline-offset:-5px}.telling #regions{pointer-events:none}
