@@ -344,7 +344,58 @@ def build_lesson(out: Path, source: Path, sentence=None, alike: dict | None = No
     return {"id": lesson["id"], "label": lesson["label"]}
 
 
+def finished(out: Path, source: Path, known: dict, sentence=None) -> dict:
+    """A lesson that was written and checked elsewhere, with all its pieces. Here it only gets its sounds: the words of the cards and the story
+    in one file, those of the board and the ladder in another, those of the maze in a third."""
+    lesson = json.loads(source.read_text(encoding="utf-8"))
+    name, entries, files = lesson["id"], lesson["entries"], {}
+    used, spoken = {"": [], "-board": [], "-maze": []}, {}
+    for step in lesson["steps"]:
+        if step["kind"] in ("board", "ladder"):
+            used["-board"] += step["real"]
+        elif step["kind"] == "maze":
+            used["-maze"] += [t[1].lower() for m in step["mazes"].values() for w in m["at"].values() for t in tokens(w)]
+        else:
+            used[""] += [w[1].lower() for w in step.get("words", [])]
+        if step["kind"] == "story":
+            spoken = {str(n): clip for n in step["sentences"] if sentence and (clip := sentence(f"lesson:{name}:{n}"))}
+            step["spoken"] = len(spoken) == len(step["sentences"])
+        step.pop("pictures_wanted", None)
+    done = set()
+    for part, words in used.items():
+        clips = {}
+        for word in dict.fromkeys(words):
+            if word in done or word not in entries:
+                continue
+            done.add(word)
+            for i, v in enumerate(entries[word]["v"]):
+                own = known.get(word, {"v": []})["v"]
+                if i < len(own) and "a" in own[i] and own[i]["p"] == v["p"]:
+                    if own[i]["a"] not in files:
+                        files[own[i]["a"]] = read_audio(out / f"audio/w{own[i]['a']:03d}.bin")
+                    clips[f"{word}~{i}"] = files[own[i]["a"]][f"{word}~{i}"]
+                    v |= {"a": own[i]["a"], "f": f"l-{name}{part}"}
+        if clips:
+            write_audio(out / f"audio/l-{name}{part}.bin", clips)
+    (out / "lessons").mkdir(exist_ok=True)
+    (out / f"lessons/{name}.json").write_text(json.dumps({k: v for k, v in lesson.items() if k not in ("order", "label")}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if spoken and all(s.get("spoken", True) for s in lesson["steps"]):
+        write_audio(out / f"audio/p-lesson-{name}.bin", spoken)
+    silent = sorted(w for w in done if "a" not in entries[w]["v"][0])
+    print(f"  lesson {name}: {len(entries)} words; without a recording: {' '.join(silent) or 'none'}")
+    return {"id": name, "label": lesson["label"]}
+
+
 def add_lessons(out: Path, folder: Path, sentence=None) -> None:
+    if (folder / "finished").is_dir():
+        known = {}
+        for path in (out / "words").glob("*.json"):
+            known |= json.loads(path.read_text(encoding="utf-8"))
+        ordered = sorted((folder / "finished").glob("*.json"), key=lambda p: json.loads(p.read_text(encoding="utf-8"))["order"])
+        listed = [finished(out, path, known, sentence) for path in ordered]
+        pack = json.loads((out / "pack.json").read_text(encoding="utf-8"))
+        (out / "pack.json").write_text(json.dumps(pack | {"lessons": listed}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        return
     if (folder / "spellings").is_dir():  # a language whose own files say how every spelling sounds
         listed = lessons_other.add(out, folder, sentence, read_audio, write_audio)
         pack = json.loads((out / "pack.json").read_text(encoding="utf-8"))

@@ -359,7 +359,7 @@ function busy(e) {
   free(); const me = waits = {e}; e.classList.add('tapped'); me.soon = setTimeout(() => e.classList.add('wait'), 300);
   me.late = setTimeout(() => { if (waits === me && !$('note').textContent) { note(me.told = line('voice_wait')); } }, 1500);
 }
-function hush() { turn++; free(); now = null; document.querySelectorAll('#word .on').forEach(e => e.classList.remove('on')); unlight(); audio.onplaying = audio.onended = audio.onerror = null; audio.pause(); if (uttering) { uttering = false; try { speechSynthesis.cancel(); } catch { /* none */ } } stopMouth(); }
+function hush() { turn++; free(); now = null; document.querySelectorAll('#word .on').forEach(e => e.classList.remove('on')); document.querySelectorAll('#word .noear').forEach(e => e.remove()); unlight(); audio.onplaying = audio.onended = audio.onerror = null; audio.pause(); if (uttering) { uttering = false; try { speechSynthesis.cancel(); } catch { /* none */ } } stopMouth(); }
 let now = null; // the clip that plays, for the mouth
 const move = (times, length, clock) => { if (mouthOn()) window.animateVtl?.(times, length, clock); };
 
@@ -446,9 +446,20 @@ async function softened(ipa, sounds) {
   const clips = soundClips(ipa, sounds); if (!$('softOn').checked || !pack.soft?.length) return clips; const by = new Map(pack.soft.map(s => [sounds[s], s]));
   return Promise.all(clips.map(async c => by.has(c) ? (await part('./join.js')).louder(c, by.get(c), Number($('soft').value)).catch(() => c) : c));
 }
+/* A silent letter: first a crossed-out ear right below it. A tap on that says it in words, in the same place and aloud. */
+function quiet(b, told, me) {
+  const about = {letters: b.dataset.letters}, sign = el('span', told ? 'noear told' : 'noear'), unseen = line('letters_silent', about); unseen.classList.add('unseen'); note(unseen);
+  if (!told) sign.append($('hear').querySelector('svg').cloneNode(true)); else sign.append(line('letters_silent', about));
+  sign.setAttribute('aria-hidden', 'true'); b.append(sign);
+  if (!told) return;
+  const r = sign.getBoundingClientRect(), wide = document.documentElement.clientWidth; // never past the edge of the screen
+  sign.style.translate = Math.round(Math.max(8 - r.left, Math.min(0, wide - 8 - r.right))) + 'px 0';
+  if (pack.says && !silent()) audioFile(here('audio/say.bin')).then(c => { const clip = c['silent_' + about.letters.toLowerCase().replace('’', "'")]; if (clip && me === turn) play(clip); }).catch(() => {});
+}
 async function sayLetters(b, playsOn) {
+  const told = b.querySelector('.noear'); // the crossed-out ear is there already: a second tap says it in words
   if (playing && !playsOn) stop(); unlock(); hush(); const me = turn, ipa = b.dataset.ipa;
-  if (!ipa) { note(line('letters_silent', {letters: b.dataset.letters})); return; }
+  if (!ipa) { quiet(b, told, me); return; }
   note(); b.classList.add('on'); busy(b);
   let clip = null, trouble = false;
   if (pack.sounds && !silent()) try {
@@ -919,8 +930,8 @@ radios('letters', '', () => { picked('letters') ? document.documentElement.datas
 document.fonts?.addEventListener('loadingdone', refit);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => drawMouth());
 // Which colors the places in the mouth wear. theme.js sets it before the page is drawn.
-const applyColors = () => { const d = document.documentElement.dataset, p = picked('palette'); p === 'usual' ? delete d.palette : d.palette = p; drawMouth(); };
-radios('palette', 'usual', applyColors); applyColors();
+const applyColors = () => { const d = document.documentElement.dataset, p = picked('palette'); p === 'bright' ? delete d.palette : d.palette = p; drawMouth(); };
+radios('palette', 'bright', applyColors); applyColors();
 // Choosing colors also turns them on, as with the syllables.
 document.querySelectorAll('[name=palette]').forEach(r => { r.onclick = () => { if (!$('col').checked) $('col').click(); }; });
 // The mouth looks to the left, and to the right in a language read from right to left, unless the reader chose. Each color stays at its place in the mouth.
@@ -968,7 +979,9 @@ function drawMouth() {
 
 const hear = () => { if (playing) stop(); unlock(); if (list.length) say(at); };
 $('word').onclick = e => { const b = e.target.closest('.b[role=button]'); b ? sayLetters(b) : hear(); };
-$('ask').onclick = explain; $('hear').onclick = hear; $('before').onclick = () => { if (at) go(at - 1); }; $('after').onclick = () => { if (at < list.length - 1) go(at + 1); };
+$('ask').onclick = explain; $('hear').onclick = hear;
+// The "?" at the top right: three short lessons without words (help.js).
+$('help').onclick = async () => { if (playing) stop(); hush(); show(); try { (await part('./help.js')).open({say: b => sayLetters(b), hear: () => { unlock(); return list.length ? say(at) : null; }, hush, label}); } catch { note(line('load_failed')); } }; $('before').onclick = () => { if (at) go(at - 1); }; $('after').onclick = () => { if (at < list.length - 1) go(at + 1); };
 // The part of the menu that saves a language is loaded when the menu is first opened.
 let offlineAsked = null;
 // Resolves when both boxes are drawn, also when they were asked for before.
@@ -1067,6 +1080,7 @@ const shortName = l => regionsOf(l).length > 1 ? l.name.replace(` (${l.region})`
 languages.forEach(l => {
   if (l.group && regionsOf(l)[0] !== l) return;
   const row = el('div', 'it'), b = el('button', 'one'), name = el('span', '', shortName(l)); name.lang = l.tag; b.type = 'button'; b.dataset.tag = l.tag; if (l.flag) b.append(flag(l)); b.append(name);
+  if (l.draft) { const d = el('small', 'draft', 'Beta'); d.lang = 'en'; b.append(d); }
   b.onclick = () => goTo(l.group ? regionsOf(l).find(x => x === lang) || regionsOf(l).find(x => x.tag === store.get('region-' + l.group, '')) || l : l);
   row.append(b); if (l.said) row.dataset.name = l.tag; $('language').append(row);
 });
@@ -1087,13 +1101,28 @@ async function switchRegion(l) {
   if (was) { if (n > 0) tabs()[n]?.click(); } else if (own.trim()) await openText(own); else if (passage && pack.passages.some(p => p.id === passage) && sample?.id !== passage) await openPassage(passage);
 }
 function showRegions() {
-  regionNote.textContent = lang.note || ''; regionNote.lang = lang.tag; regionNote.hidden = !lang.note;
+  regionNote.textContent = lang.note || ''; regionNote.lang = lang.noteLang || lang.tag; regionNote.hidden = !lang.note;
   const all = regionsOf(lang); regions.hidden = all.length < 2; if (regions.hidden) return;
   if (regions.dataset.group !== lang.group) { regions.dataset.group = lang.group; regions.replaceChildren(...all.map(l => { const b = el('button', '', l.region); b.type = 'button'; b.lang = l.tag; b.dataset.tag = l.tag; b.onclick = () => switchRegion(l); return b; })); }
   regions.setAttribute('aria-label', shortName(lang)); for (const b of regions.children) b.setAttribute('aria-pressed', b.dataset.tag === lang.tag);
 }
+// A language in early development says so at the top, in the language itself. A tap shows the whole message with the English below it, and says it.
+const topNote = $('preview'), betaText = el('div'); betaText.id = 'beta'; betaText.hidden = true; topNote.after(betaText);
+const openBeta = on => { betaText.hidden = !on; topNote.querySelector('button')?.setAttribute('aria-expanded', on); };
+function showBeta() {
+  openBeta(false); const b = lang.beta; topNote.classList.toggle('beta', !!b); if (!b) return;
+  const go = el('button', '', b.label), said = el('p', '', b.text), plain = el('p', 'english', b.english); go.type = 'button'; go.lang = said.lang = lang.tag; plain.lang = 'en'; go.title = b.short; go.setAttribute('aria-controls', 'beta');
+  go.onclick = () => {
+    if (!betaText.hidden) { openBeta(false); hush(); return; }
+    if (playing) stop(); hush(); unlock(); openBeta(true); const me = turn;
+    audioFile(here('audio/beta.bin')).then(c => { if (me === turn && c.beta) play({...c.beta, times: []}); }).catch(() => {});
+  };
+  topNote.removeAttribute('data-ui'); topNote.replaceChildren(go); betaText.replaceChildren(said, plain); openBeta(false);
+}
+document.addEventListener('click', e => { if (!betaText.hidden && !e.target.closest('#preview,#beta')) openBeta(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !betaText.hidden) { openBeta(false); hush(); topNote.querySelector('button')?.focus(); } });
 function showLanguage() {
-  showRegions();
+  showRegions(); showBeta();
   $('flagBtn').replaceChildren(...lang.flag ? [flag(lang)] : []); $('langName').textContent = shortName(lang); $('langName').lang = lang.tag; $('langFlag').replaceChildren(...lang.flag ? [flag(lang)] : []);
   $('language').querySelectorAll('.one').forEach(b => b.dataset.tag === (regionsOf(lang)[0] || lang).tag ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
 }

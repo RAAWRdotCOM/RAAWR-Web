@@ -196,11 +196,14 @@ def build_language(tag: str, out: Path) -> dict:
         used_sounds = {p[1] for w in words for v in w["variants"] for p in v.get("pieces") or []}
         write_audio(out / "audio/sounds.bin", {k: ((folder / f"sounds/{v['stamp']}.mp3").read_bytes(), v["times"], None)
                                                for k, v in lone.items() if k in used_sounds})
-    said = {k[4:]: clip(k)[:2] + (None,) for k in index if k.startswith("say:")}
+    spoken_silent = "'silent_'" in (SITE / "app.js").read_text(encoding="utf-8")  # "E is silent here." goes along only when the page can say it
+    said = {k[4:]: clip(k)[:2] + (None,) for k in index if k.startswith("say:") and k != "say:beta" and (spoken_silent or not k.startswith("say:silent_"))}
     if missing := set(messages(tag)) - set(said):
         raise SystemExit(f"{tag}: record the menu again, missing {sorted(missing)}")
     if said:
         write_audio(out / "audio/say.bin", said)
+    if "say:beta" in index:  # the message of a language in early development, played from the note at the top
+        write_audio(out / "audio/beta.bin", {"beta": clip("say:beta")[:2] + (None,)})
     counts = {"words": len(entries), "recorded": len({n.rpartition("~")[0] for n in chunk_of})}
     dump(out / "ui.json", interface(tag))
     if (LANGUAGES / tag / "meanings.json").exists():
@@ -401,7 +404,7 @@ def main() -> int:
         if "flag" in about:
             one["flag"] = about["flag"]
             shutil.copyfile(SITE / f"flag-{about['flag']}.svg", out / f"flag-{about['flag']}.svg")
-        one |= {k: about[k] for k in ("group", "region", "note", "borrowed") if k in about}  # languages of one group share a line in the menu
+        one |= {k: about[k] for k in ("group", "region", "note", "noteLang", "borrowed", "draft", "beta") if k in about}  # languages of one group share a line in the menu
     names = {}
     for one in listing:
         folder = RECORDINGS / one["tag"]
@@ -410,7 +413,7 @@ def main() -> int:
             names[one["tag"]] = ((folder / f"{v['stamp']}.mp3").read_bytes(), v["times"], None)
             one["said"] = True
     write_audio(out / "names.bin", names)
-    for name in ("app.css", "theme.js", "marks.js", "app.js", "join.js", "pieces.js", "meanings.js", "lesson.js", "board.js", "maze.js", "bigword.js", "light.js", "mouth.js", "mouth-shapes.json", "mouth3d.css", "mouth3d.js", "mouth3d-view.js", "mouth3d-head.json", "mouth3d.png", "icon.svg", "offline.js", "sw.js", "app.webmanifest",
+    for name in ("app.css", "theme.js", "marks.js", "app.js", "join.js", "pieces.js", "meanings.js", "lesson.js", "board.js", "maze.js", "bigword.js", "light.js", "help.js", "mouth.js", "mouth-shapes.json", "mouth3d.css", "mouth3d.js", "mouth3d-view.js", "mouth3d-head.json", "mouth3d.png", "icon.svg", "offline.js", "sw.js", "app.webmanifest",
                  "icon-180.png", "icon-192.png", "icon-512.png"):
         shutil.copyfile(SITE / name, out / name)
     shutil.copytree(SITE / "fonts", out / "fonts", ignore=shutil.ignore_patterns(".*"))
@@ -473,7 +476,7 @@ def main() -> int:
         own = sorted(q for q in folder.rglob("*") if q.is_file())
         files = listed(out, shared + own, lambda name: p["pack_of"].get(name.removeprefix(f"packs/{one['tag']}/"), 0))
         text = [q for q in own if q.suffix == ".json" and (q.parent.name in ("words", "passages", "lessons") or q.name == "meanings.json")]
-        page = [out / name for name in ("app.css", "marks.js", "app.js", "join.js", "pieces.js", "meanings.js", "lesson.js", "board.js", "maze.js", "bigword.js", "light.js", "theme.js", "mouth.js", "mouth-shapes.json", "mouth3d.css", "mouth3d.js", "mouth3d-view.js", "mouth3d-head.json", "offline.js")] + [folder / "ui.json"]
+        page = [out / name for name in ("app.css", "marks.js", "app.js", "join.js", "pieces.js", "meanings.js", "lesson.js", "board.js", "maze.js", "bigword.js", "light.js", "help.js", "theme.js", "mouth.js", "mouth-shapes.json", "mouth3d.css", "mouth3d.js", "mouth3d-view.js", "mouth3d-head.json", "offline.js")] + [folder / "ui.json"]
         files["versions"] = {"words": version_of(one["tag"], "words", text, out), "sounds": version_of(one["tag"], "sounds", [q for q in own if q.suffix == ".bin"], out),
                              "page": version_of(one["tag"], "page", page, out)}
         dump(folder / "files.json", files)

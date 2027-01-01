@@ -209,11 +209,12 @@
         // Long: ie, ee and oh already say so. Short: only where it is the word's one full vowel, since the lists don't know the stress.
         if (sound.includes('ː')) mark = p[k + 1] && low(p[k + 1]) === 'h' && !p[k + 1][1] ? '' : 'bar'; else if (vowels === 1) mark = 'point';
       }
+      if (tag === 'fil' && vowel && sound.includes('ː')) mark = 'bar'; // the long beat of a Filipino word
       if (!german && sound === 'ə') mark = 'weak';
       return single(piece, [{text: letters, mark, quiet: false}], line !== 'none' && together(g, sound) ? (vowel ? 'pattern-' : 'line-') + line : '');
     });
   }
 
   root.vowelMarks = (p, breaks, scheme, settings, tag = 'en') => /^en/.test(tag) ? (scheme === 'full' ? fullMarks : simpleMarks)(p, breaks || [], settings) : otherMarks(p, breaks || [], settings, tag);
-  root.vowelMarks.knows = tag => /^(en|de|fr)\b/.test(tag);
+  root.vowelMarks.knows = tag => /^(en|de|fr|fil)\b/.test(tag);
 })(typeof module === 'object' ? module.exports : window);

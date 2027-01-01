@@ -205,13 +205,21 @@
     const top = [[5.4, .3], [5.6, 1.6], [4.75, 1.95], [2.8, 2.28], ...upper], U = samples(under), O = samples(top);
     const whole = shape([...under, tip, ...upper.slice(0, -1).reverse(), [2.8, 2.28], [4.6, 2], [5.6, 1.6], [5.4, .3]]); fill(whole, T.pal);
     // The borders sit where the model's tongue touches for each group of sounds, measured as distance along the lower and upper edge.
-    ZONES.forEach(([zone, u0, o0], i) => { const [, u1, o1] = ZONES[i + 1] || [0, under.length - 1, top.length - 1], at = v => Math.round(v * SAMPLES);
-      const p = polygon([...(u1 > u0 ? U.slice(at(u0), at(u1) + 1) : [U[0]]), ...O.slice(at(o0), at(o1) + 1).reverse()]); fill(p, place(zone)); ink(p, T.seam || T.pal, 1.5); });
+    ZONES.forEach(([zone, u0, o0], i) => { const [u, o] = i === 1 ? ZONES[0].slice(1) : [u0, o0], [, u1, o1] = ZONES[i + 1] || [0, under.length - 1, top.length - 1], at = v => Math.round(v * SAMPLES);
+      const p = polygon([...(u1 > u ? U.slice(at(u), at(u1) + 1) : [U[0]]), ...O.slice(at(o), at(o1) + 1).reverse()]); if (!i) return; // yellow lies inside the next place, see below
+      fill(p, place(zone)); ink(p, T.seam || T.pal, 1.5);
+      if (i === 1) { // yellow: an eighth of a circle from the contact point to the middle of the rounded upper front edge, and everything in front of it
+        const a = U[at(u0)], edge = O.slice(0, at(o1) + 1).filter(w => w[1] > .5), part = w => Math.hypot(w[0], w[1]); let half = edge.slice(1).reduce((n, w, j) => n + part([w[0] - edge[j][0], w[1] - edge[j][1]]), 0) / 2, m = 0;
+        while (half > 0 && m < edge.length - 1) { half -= part([edge[m + 1][0] - edge[m][0], edge[m + 1][1] - edge[m][1]]); m++; }
+        const e = edge[m], q = new Path2D(), h0 = Math.atan2(e[1] - a[1], e[0] - a[0]) + Math.PI / 8, R = part([e[0] - a[0], e[1] - a[1]]) / 2 / Math.sin(Math.PI / 8);
+        c.save(); c.clip(p); q.moveTo(X(a[0]), Y(a[1])); for (let j = 1; j <= 12; j++) { const h = h0 - Math.PI / 48 * j; q.lineTo(X(a[0] + R * (Math.sin(h0) - Math.sin(h))), Y(a[1] + R * (Math.cos(h) - Math.cos(h0)))); } for (const w of [[7, e[1]], [7, a[1] - 2], [a[0], a[1] - 2]]) q.lineTo(X(w[0]), Y(w[1])); q.closePath();
+        fill(q, place(ZONES[0][0])); ink(q, T.seam || T.pal, 1.5); c.restore(); } });
     outline(whole);
     // Teeth and lips
     for (const pts of [[[4.72, .25], [4.95, -.3], [5.2, -.68], [5.38, -.66], [5.45, -.1], [5.4, .45], [5.05, .6]], [[0, 0], [.17, -.03], [.2, -.6], [.05, -1.05], [-.3, -1], [-.32, -.55]].map(p => [L[0] + p[0], L[1] + p[1]])]) { const p = shape(pts); fill(p, T.tooth); ink(p, T.tline, 1.4); }
     
-    for (const pts of [[[uf - 1.3, by + .85], [uf - 1.3, by + .25], [uf - .8, by], [uf - .3, by + .12], [uf, by + .45], [uf - .12, by + .88], [uf - .55, by + 1.18]], [[lf - 1.12, ty - .28], [lf - .68, ty], [lf - .28, ty - .1], [lf, ty - .45], [lf - .15, ty - .88], [lf - .55, ty - 1.12], [lf - .98, ty - .9]]]) { const p = shape(pts); fill(p, place(0)); line ? ink(p, T.ink, 1.6) : ink(p, tone === null ? T.ink : '#4a1f1c', 1, .5); }
+    const fv = index['ll-dental-fricative(a)'], low = window.fvLip !== false && !natural && weights[fv] > .5 * weights.reduce((a, w) => a + w, 0) ? 1 : 0; let lips = 0; // f and v: the lower lip meets the upper teeth
+    for (const pts of [[[uf - 1.3, by + .85], [uf - 1.3, by + .25], [uf - .8, by], [uf - .3, by + .12], [uf, by + .45], [uf - .12, by + .88], [uf - .55, by + 1.18]], [[lf - 1.12, ty - .28], [lf - .68, ty], [lf - .28, ty - .1], [lf, ty - .45], [lf - .15, ty - .88], [lf - .55, ty - 1.12], [lf - .98, ty - .9]]]) { const p = shape(pts); fill(p, place(lips++ ? low : 0)); line ? ink(p, T.ink, 1.6) : ink(p, tone === null ? T.ink : '#4a1f1c', 1, .5); }
     // Air: up the throat, then through the gap between tongue and palate, or behind the soft palate and out of the nose
     const amount = key => Math.max(0, Math.min(1, soft[key][0]));
     if (amount('throat') > .01) {
