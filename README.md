@@ -8,7 +8,7 @@ It runs at [raawr.com](https://raawr.com) as a preview. It is not finished: many
 
 ## What is here
 
-- `site/`: the Reader as it is served, with six language sets (American English, German, French, Latin American and European Spanish, Nepali), their recordings, and the voices that read typed text on the device. The files are served as they are written, so they are also the source.
+- `site/`: the Reader, with its language sets (American English, German, French, Latin American and European Spanish, Nepali, and two betas in early development: Filipino and Brazilian Portuguese), their recordings, and the voices that read typed text on the device. The files are served as they are written, so they are also the source. raawr.com is built with an optional list of words for which the boards give no tile hint (`tools/no-tiles.json`). This copy is built without it, so a few board hints, version numbers and check numbers differ from the live site. Everything else is the same.
 - `tools/`: the Python scripts that make the language packs. They show how the files were made; the recordings and word lists they start from are not all here, so they don't run from this copy alone.
 - `mouth-source/`: the script that took the mouth shapes from VocalTractLab. Its output was then changed for this project.
 - `FORMAT.md`: how a language pack is built.

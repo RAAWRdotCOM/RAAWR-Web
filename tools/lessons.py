@@ -410,5 +410,32 @@ def add_lessons(out: Path, folder: Path, sentence=None) -> None:
         (out / "pack.json").write_text(json.dumps(pack | {"lessons": listed}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+def short(word: str) -> int:  # site/board.js does the same
+    n = 7
+    for c in word:
+        n = (n * 31 + ord(c)) % 16777213
+    return n
+
+
+def no_tiles(out: Path, listed: Path) -> None:
+    """Optional: a list of words, by language, that can be built and said on the boards like all others, but that no tile leads to.
+    The page gets a number for each of them. Without the file every word has its tile."""
+    if not listed.exists():
+        return
+    lists, tag = json.loads(listed.read_text(encoding="utf-8"))["words"], json.loads((out / "pack.json").read_text(encoding="utf-8"))["tag"]
+    chosen = set(lists.get(tag) or lists.get(tag.split("-")[0]) or [])
+    for path in sorted((out / "lessons").glob("*.json")) if chosen else []:
+        lesson, changed = json.loads(path.read_text(encoding="utf-8")), False
+        for step in lesson["steps"]:
+            if offered := chosen & {*step.get("offer", []), *step.get("rungs", []), step.get("start")}:
+                raise SystemExit(f"{path.name}: the lesson itself offers a listed word: {' '.join(sorted(offered))}")
+            if led := chosen & set(step.get("real", [])):
+                step["dim"], changed = sorted(short(w) for w in led), True
+                if "twins" in step:
+                    step["twins"] = [t for words in step["twins"] if len(t := [w for w in words if w not in led]) > 1]
+        if changed:
+            path.write_text(json.dumps(lesson, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 if __name__ == "__main__":
     add_lessons(Path(sys.argv[1]), Path(sys.argv[2]))

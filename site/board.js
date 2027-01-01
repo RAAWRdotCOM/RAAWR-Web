@@ -18,6 +18,8 @@ export function start(r, box, data) {
   const all = data.cols.reduce((rows, col) => rows.flatMap(p => col.map(t => [...p, t])), [[]]), N = data.cols.length, places = say.places ?? (N === 3 && !data.beats ? PLACES : ['First part', 'Middle', 'Last part'].filter((x, i) => N > 2 || i !== 1));
   for (const p of all) split[p.map(x => x[0]).join('')] ??= p;
   const word = () => picks.map(x => x[0]).join(''), sounds = p => p.map(x => x[2]).join(''), real = new Set(data.real), known = [...real].filter(w => split[w]);
+  // data.dim: words that can be built and are said like all others, but that no tile leads to. tools/lessons.py makes the numbers.
+  const short = w => [...w].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 16777213, 7), leads = w => real.has(w) && !data.dim?.includes(short(w));
   // Spellings that sound alike (pach, patch) share one recording. tools/lessons.py chose it: data.says.
   // The strong beat is marked in the tiles, or else comes after the first tile. tools/lessons.py does the same.
   const voiced = p => { const v = p.map(x => x[2]); return v.join('').includes('ˈ') ? v.join('') : v[0] + 'ˈ' + v.slice(1).join(''); }, long = (p, n) => p.slice(0, n).reduce((k, x) => k + x[0].length, 0);
@@ -54,7 +56,7 @@ export function start(r, box, data) {
     const now = word(), aim = goal() && split[goal()], isWord = real.has(now);
     document.body.classList.toggle('isword', isWord);
     for (const {i, t, b} of tiles) {
-      const on = picks[i][0] === t[0], next = picks.map((x, k) => k === i ? t : x).map(x => x[0]).join(''), off = !ladder && !on && !real.has(next), wrong = aim && aim[i][0] !== picks[i][0];
+      const on = picks[i][0] === t[0], next = picks.map((x, k) => k === i ? t : x).map(x => x[0]).join(''), off = !ladder && !on && !leads(next), wrong = aim && aim[i][0] !== picks[i][0];
       b.setAttribute('aria-pressed', on); b.classList.toggle('off', off); b.setAttribute('aria-label', t[0] + (off ? say.none ?? ', makes no word in our list' : ''));
       b.classList.toggle('aim', !!wrong && (hint === 1 || hint === 2 && t[0] === aim[i][0])); b.classList.toggle('away', !!wrong && hint === 2 && t[0] !== aim[i][0] && !on);
     }

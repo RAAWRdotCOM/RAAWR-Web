@@ -21,7 +21,7 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
-from lessons import add_lessons
+from lessons import add_lessons, no_tiles
 from common import (DIST, LANGUAGES, RECORDINGS, ROOT, VOICES, WEB, ends_sentence, language, messages, read_passages, read_words,
                     shard_of, tokenize, word_key)
 from check_site import check
@@ -217,6 +217,7 @@ def build_language(tag: str, out: Path) -> dict:
                                                      "voice", "deviceVoices", "credits")}
          | {"sounds": bool(lone), "soft": json.loads(soft.read_text(encoding="utf-8")) if (soft := folder / "sounds/soft.json").exists() else [], "pieces": (out / "audio/pieces.bin").exists(), "says": bool(said), "choices": bool(choices), "meanings": (out / "meanings.json").exists(), "letters": (out / "letters.bin").exists(), "bytes": {"words": sizes, "pieces": size_of("pieces"), "sounds": size_of("sounds")}, "counts": counts, "shards": shards, "passages": listed})
     add_lessons(out, LANGUAGES / tag / "lessons", lambda name: clip(name) if name in index else None)  # lesson.js shows them
+    no_tiles(out, Path(__file__).resolve().parent / "no-tiles.json")
     lessons = len(list((out / "lessons").glob("*.json")))  # their sounds are a pack of their own, after the words
     pack_of |= {f"audio/{f.name}": len(tiers) + 1 for f in (out / "audio").glob("*.bin") if f.name.startswith(("l-", "p-lesson-"))}
     print(f"  {tag}: {counts['words']} words, {counts['recorded']} recorded, {sum(shards)} word files (largest "
